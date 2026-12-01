@@ -11,7 +11,7 @@ COLS = {
     "qtr": pl.Float64, "time": pl.String, "desc": pl.String, "play_type": pl.String,
     "yardline_100": pl.Float64, "epa": pl.Float64, "yards_after_catch": pl.Float64,
     "passer_player_id": pl.String, "receiver_player_id": pl.String,
-    "rusher_player_id": pl.String, "passing_yards": pl.Float64,
+    "rusher_player_id": pl.String, "passing_yards": pl.Float64, "yards_gained": pl.Float64,
     "receiving_yards": pl.Float64, "rushing_yards": pl.Float64,
     "complete_pass": pl.Float64, "pass_touchdown": pl.Float64,
     "rush_touchdown": pl.Float64, "interception": pl.Float64,
@@ -69,7 +69,7 @@ ROWS = [
     play(111, desc="RB1 up the middle for no gain", play_type="run", yardline_100=45.0,
          rusher_player_id="RB1", rushing_yards=0.0, rush_attempt=1.0),
     play(112, desc="QB1 sacked for -7 yards", play_type="pass", yardline_100=35.0,
-         passer_player_id="QB1", pass_attempt=1.0, sack=1.0),
+         passer_player_id="QB1", pass_attempt=1.0, sack=1.0, yards_gained=-7.0),
     play(113, desc="QB1 kneels to -1", play_type="qb_kneel", yardline_100=70.0,
          rusher_player_id="QB1", rushing_yards=-1.0, rush_attempt=1.0, qb_kneel=1.0),
 ]

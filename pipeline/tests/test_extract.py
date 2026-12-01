@@ -95,8 +95,12 @@ def test_zero_yard_carry_is_kept_as_attempt(sample):
     assert out["stats"][0]["rush_att"] == 1 and out["stats"][0]["rush_yd"] == 0
 
 
-def test_sack_is_not_a_pass_attempt(sample):
-    assert lines(sample, 112).height == 0
+def test_sack_row_is_kept_for_the_passer_but_is_not_a_pass_attempt(sample):
+    out = lines(sample, 112)
+    assert out.height == 1 and out["gsis_id"][0] == "QB1"
+    qb = out["stats"][0]
+    assert qb["pass_att"] == 0 and qb["pass_sack"] == 1 and qb["pass_sack_yd"] == -7
+    assert out["epa"][0] == 0.5  # the sack's EPA reaches the passer's total
 
 
 def test_kneel_counts_as_rush_attempt(sample):

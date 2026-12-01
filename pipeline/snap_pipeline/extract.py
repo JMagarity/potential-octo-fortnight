@@ -10,6 +10,8 @@ STAT_KEYS = [
     "pass_att", "pass_cmp", "pass_inc", "pass_fd",
     "rush_att", "rush_fd",
     "rec_tgt", "rec_fd",
+    # sacks: not scored by default and not an opportunity, but they keep the row (and its EPA) for the passer
+    "pass_sack", "pass_sack_yd",
 ]
 
 KEEP = ["season", "week", "game_id", "play_id", "qtr", "time", "desc",
@@ -38,6 +40,7 @@ def extract_stat_lines(pbp: pl.DataFrame) -> pl.DataFrame:
         ("passer_player_id", {
             "pass_yd": _num("passing_yards"), "pass_td": _flag("pass_touchdown"),
             "pass_int": _flag("interception"), "pass_2pt": two_pt.cast(pl.Float64),
+            "pass_sack": _flag("sack") * not_2pt, "pass_sack_yd": _flag("sack") * _num("yards_gained"),
             "pass_att": pass_att, "pass_cmp": _flag("complete_pass") * not_2pt,
             "pass_inc": _flag("incomplete_pass") * not_2pt, "pass_fd": _flag("first_down_pass")}),
         ("rusher_player_id", {
