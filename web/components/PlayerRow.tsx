@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { PlayerReview } from "@/lib/review";
 import { SourceBar } from "./SourceBar";
-import { formatTotal } from "@/lib/playSummary";
+import { formatEfficiency, formatTotal } from "@/lib/playSummary";
 
 export const PROCESSING_NOTE = "Breakdown still processing for this game";
 export const NO_BREAKDOWN_NOTE = "Breakdown not available yet";
@@ -31,7 +31,12 @@ export function PlayerRow({ player, href }: { player: PlayerReview; href: string
         </div>
         <div className="mt-3 pl-12">
           {player.status === "ok" && player.breakdown ? (
-            <SourceBar bySource={player.breakdown.bySource} total={player.total} />
+            <>
+              <SourceBar bySource={player.breakdown.bySource} total={player.total} />
+              <p data-testid="efficiency" className="num mt-2 text-xs text-chalk-dim">
+                {formatEfficiency(player.advanced, player.position)}
+              </p>
+            </>
           ) : (
             <BreakdownNote status={player.status} />
           )}

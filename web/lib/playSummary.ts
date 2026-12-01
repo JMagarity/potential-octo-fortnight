@@ -4,6 +4,7 @@ export type SummaryPlay = {
   yardline100: number | null;
   stats: Record<string, number>;
   points: number;
+  epa?: number | null;
 };
 
 const MAX_FALLBACK = 48;
@@ -87,6 +88,32 @@ export function quarterLabel(qtr: number): string {
   return qtr >= 5 ? "OT" : `Q${qtr}`;
 }
 
+/** Signed EPA to 1 decimal with a true minus; null when unknown. */
+export function formatEpa(epa: number | null): string | null {
+  if (epa == null) return null;
+  const v = Math.round((epa + Math.sign(epa) * Number.EPSILON) * 10) / 10;
+  return `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
+}
+
+/** A play that scored well but created little: muted in the UI, never labelled. */
+export const LOW_VALUE = { minPoints: 5, maxEpa: 1.0 };
+
+export function isLowValue(p: { points: number; epa: number | null }): boolean {
+  return p.epa != null && p.points >= LOW_VALUE.minPoints && p.epa < LOW_VALUE.maxEpa;
+}
+
 export function formatPlayRow(p: SummaryPlay): string {
-  return `${quarterLabel(p.qtr)} · ${playSummary(p)} · ${formatPoints(p.points)}`;
+  const epa = formatEpa(p.epa ?? null);
+  return `${quarterLabel(p.qtr)} · ${playSummary(p)} · ${formatPoints(p.points)} pts${epa ? ` · ${epa} EPA` : ""}`;
+}
+
+/** A rate to 2 decimals, or an em dash when there is nothing to divide by. */
+export const formatRate = (n: number | null): string => (n == null ? "—" : n.toFixed(2));
+
+/** Team-row comparison line: `EPA +2.4 · 0.92 pts/opp · RB avg 0.78`. */
+export function formatEfficiency(
+  a: { epaTotal: number | null; pointsPerOpp: number | null; positionPointsPerOpp: number | null },
+  position: string,
+): string {
+  return `EPA ${formatEpa(a.epaTotal) ?? "—"} · ${formatRate(a.pointsPerOpp)} pts/opp · ${position} avg ${formatRate(a.positionPointsPerOpp)}`;
 }

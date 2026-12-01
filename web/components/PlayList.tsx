@@ -1,5 +1,5 @@
 import type { PlayerReview } from "@/lib/review";
-import { formatPlayRow, formatPoints, formatTotal, scoringPlays } from "@/lib/playSummary";
+import { formatPlayRow, formatPoints, formatTotal, isLowValue, scoringPlays } from "@/lib/playSummary";
 
 type Breakdown = NonNullable<PlayerReview["breakdown"]>;
 
@@ -15,12 +15,10 @@ export function PlayList({ breakdown }: { breakdown: Breakdown }) {
       {scoringPlays(breakdown.plays).map((p) => (
         <li
           key={`${p.gameId}-${p.playId}`}
-          className={`flex items-baseline justify-between gap-3 border-b border-chalk/15 py-3 pl-3 ${isTd(p.stats) ? "border-l-4 border-l-gold" : "border-l-4 border-l-transparent"}`}
+          data-low-value={isLowValue(p) ? "true" : undefined}
+          className={`border-b border-chalk/15 py-3 pl-3 ${isTd(p.stats) ? "border-l-4 border-l-gold" : "border-l-4 border-l-transparent"} ${isLowValue(p) ? "text-chalk-dim" : ""}`}
         >
-          <p className="num min-w-0 text-[0.95rem] leading-snug">{formatPlayRow(p)}</p>
-          <p className="num shrink-0 text-xs text-chalk-dim">
-            {p.epa == null ? "EPA —" : `EPA ${p.epa > 0 ? "+" : p.epa < 0 ? "−" : ""}${Math.abs(p.epa).toFixed(1)}`}
-          </p>
+          <p className="num text-[0.95rem] leading-snug">{formatPlayRow(p)}</p>
         </li>
       ))}
       {adj !== 0 && (

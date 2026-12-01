@@ -4,10 +4,8 @@ import { BreakdownNote } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
-import { formatTotal, scoringPlays } from "@/lib/playSummary";
+import { formatEpa, formatRate, formatTotal, scoringPlays } from "@/lib/playSummary";
 import { EmptyState, LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
-
-const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
 
 export default async function PlayerPage({
   params,
@@ -36,10 +34,14 @@ export default async function PlayerPage({
 
   const a = player.advanced;
   const stats = [
-    { label: "EPA", value: signed1(a.epaTotal) },
+    { label: "Fantasy points", value: formatTotal(player.total) },
+    { label: "Value created (EPA)", value: formatEpa(a.epaTotal) ?? "—" },
+    { label: "Points per opportunity", value: formatRate(a.pointsPerOpp) },
+    { label: `${player.position} avg`, value: formatRate(a.positionPointsPerOpp) },
     { label: "Snap share", value: a.snapPct == null ? "—" : `${Math.round(a.snapPct)}%` },
     { label: "Touches", value: String(a.touches) },
     { label: "Red-zone touches", value: String(a.redZoneTouches) },
+    { label: "Opportunities", value: String(a.opportunities) },
   ];
 
   return (

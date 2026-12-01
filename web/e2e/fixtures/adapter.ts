@@ -54,8 +54,22 @@ const deps: ReviewDeps = {
       const byId = d.snaps[String(week)] ?? {};
       return new Map(gsisIds.filter((g) => byId[g] != null).map((g) => [g, byId[g]]));
     },
-    // Position averages are not part of the fixture yet (Task 2 adds them).
-    getPositionStatTotals: async () => new Map(),
+    // Season-to-date totals per position, summed from the fixture's own stat lines (weeks 1..throughWeek).
+    getPositionStatTotals: async (_season, throughWeek, positions) => {
+      const posOf = new Map(Object.values(d.players).filter((m) => m.gsisId).map((m) => [m.gsisId as string, m.position]));
+      const out = new Map<string, Record<string, number>>();
+      for (const [week, byId] of Object.entries(d.statLines)) {
+        if (Number(week) > throughWeek) continue;
+        for (const [gsisId, lines] of Object.entries(byId)) {
+          const pos = posOf.get(gsisId);
+          if (!pos || !positions.includes(pos)) continue;
+          const totals = out.get(pos) ?? {};
+          for (const l of lines) for (const [k, v] of Object.entries(l.stats)) totals[k] = (totals[k] ?? 0) + v;
+          out.set(pos, totals);
+        }
+      }
+      return out;
+    },
   },
 };
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { formatPlayRow, formatPoints, formatTotal, legendValues, playSummary, scoringPlays } from "./playSummary";
+import { formatEfficiency, formatEpa, formatPlayRow, formatPoints, formatTotal, isLowValue, legendValues, LOW_VALUE, playSummary, scoringPlays } from "./playSummary";
 
 const base = { qtr: 3, description: "", yardline100: null as number | null };
-const play = (stats: Record<string, number>, over: Partial<typeof base> = {}, points = 0) => ({ ...base, ...over, stats, points });
+const play = (stats: Record<string, number>, over: Partial<typeof base> = {}, points = 0, epa: number | null | undefined = undefined) => ({ ...base, ...over, stats, points, epa });
 
 describe("formatPoints", () => {
   it("signs and uses a true minus", () => {
@@ -86,15 +86,15 @@ describe("playSummary", () => {
 
 describe("formatPlayRow", () => {
   it("matches the spec format", () => {
-    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, { yardline100: 1 }, 6.1))).toBe("Q3 · 1-yd rush TD from the 1 · +6.1");
-    expect(formatPlayRow(play({ pass_int: 1 }, { qtr: 4 }, -2))).toBe("Q4 · Interception · −2.0");
+    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, { yardline100: 1 }, 6.1))).toBe("Q3 · 1-yd rush TD from the 1 · +6.1 pts");
+    expect(formatPlayRow(play({ pass_int: 1 }, { qtr: 4 }, -2))).toBe("Q4 · Interception · −2.0 pts");
   });
   it("2-decimal play rows so QB lists sum", () => {
-    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, {}, 6.14))).toBe("Q3 · 1-yd rush TD · +6.14");
-    expect(formatPlayRow(play({ pass_yd: 9 }, {}, 0.36))).toBe("Q3 · 9-yd pass · +0.36");
+    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, {}, 6.14))).toBe("Q3 · 1-yd rush TD · +6.14 pts");
+    expect(formatPlayRow(play({ pass_yd: 9 }, {}, 0.36))).toBe("Q3 · 9-yd pass · +0.36 pts");
   });
   it("labels overtime", () => {
-    expect(formatPlayRow(play({ rec: 1, rec_yd: 5 }, { qtr: 5 }, 1.5))).toBe("OT · 5-yd catch · +1.5");
+    expect(formatPlayRow(play({ rec: 1, rec_yd: 5 }, { qtr: 5 }, 1.5))).toBe("OT · 5-yd catch · +1.5 pts");
   });
 });
 
@@ -102,5 +102,51 @@ describe("scoringPlays", () => {
   it("drops plays worth 0 points (0-yard carries, incomplete targets) but keeps negatives", () => {
     const plays = [play({ rush_att: 1 }, {}, 0), play({ rec: 1, rec_yd: 5 }, {}, 1.5), play({ pass_int: 1 }, {}, -2)];
     expect(scoringPlays(plays).map((p) => p.points)).toEqual([1.5, -2]);
+  });
+});
+
+describe("formatEpa", () => {
+  it("signs with a true minus, 1 decimal, null passes through", () => {
+    expect(formatEpa(0.6)).toBe("+0.6");
+    expect(formatEpa(-1.2)).toBe("−1.2");
+    expect(formatEpa(0)).toBe("+0.0");
+    expect(formatEpa(null)).toBeNull();
+  });
+});
+
+describe("formatPlayRow with EPA", () => {
+  it("appends EPA after points", () => {
+    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, { yardline100: 1 }, 6, 0.6))).toBe(
+      "Q3 · 1-yd rush TD from the 1 · +6.0 pts · +0.6 EPA",
+    );
+  });
+  it("uses a true minus for negative EPA", () => {
+    expect(formatPlayRow(play({ pass_int: 1 }, { qtr: 4 }, -2, -4.2))).toBe("Q4 · Interception · −2.0 pts · −4.2 EPA");
+  });
+  it("omits the EPA part when EPA is null", () => {
+    expect(formatPlayRow(play({ pass_int: 1 }, { qtr: 4 }, -2, null))).toBe("Q4 · Interception · −2.0 pts");
+  });
+});
+
+describe("isLowValue", () => {
+  it("is exposed as thresholds", () => expect(LOW_VALUE).toEqual({ minPoints: 5, maxEpa: 1.0 }));
+  it("flags big points with little EPA", () => expect(isLowValue({ points: 6, epa: 0.6 })).toBe(true));
+  it("not when EPA is high", () => expect(isLowValue({ points: 6, epa: 2.1 })).toBe(false));
+  it("not for negative plays", () => expect(isLowValue({ points: -2, epa: -3 })).toBe(false));
+  it("not when EPA is unknown", () => expect(isLowValue({ points: 6, epa: null })).toBe(false));
+  it("not at the thresholds' edges", () => {
+    expect(isLowValue({ points: 5, epa: 0.99 })).toBe(true);
+    expect(isLowValue({ points: 4.9, epa: 0 })).toBe(false);
+    expect(isLowValue({ points: 6, epa: 1.0 })).toBe(false);
+  });
+});
+
+describe("formatEfficiency", () => {
+  const adv = { epaTotal: 2.4, pointsPerOpp: 0.92, positionPointsPerOpp: 0.78 };
+  it("builds the team-row line", () => expect(formatEfficiency(adv, "RB")).toBe("EPA +2.4 · 0.92 pts/opp · RB avg 0.78"));
+  it("renders — for null rates", () => {
+    expect(formatEfficiency({ epaTotal: null, pointsPerOpp: null, positionPointsPerOpp: null }, "WR")).toBe(
+      "EPA — · — pts/opp · WR avg —",
+    );
   });
 });

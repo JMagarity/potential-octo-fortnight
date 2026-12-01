@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 
-const OUT = path.resolve(__dirname, "../../.superpowers/sdd/2026-11-30-core-point-breakdown");
+const OUT = path.resolve(__dirname, "../../.superpowers/sdd/2026-12-01-efficiency-review");
 
 test("username → league list → defaults to the newest loaded week", async ({ page }) => {
   // Fixture: Sleeper says week 13, the pipeline has loaded through week 11.
@@ -25,6 +25,15 @@ test("team page lists starters then bench with source bars", async ({ page }) =>
   await expect(rows.nth(0)).toContainText("Jalen Hurts");
   await expect(rows.nth(0)).toContainText("9.86");
   await expect(rows.nth(0).getByTestId("source-bar")).toBeVisible();
+  // points, EPA and per-opportunity vs the position average on each breakdown row
+  await expect(rows.nth(0).getByTestId("efficiency")).toHaveText("EPA −0.6 · 2.47 pts/opp · QB avg 3.72");
+  await expect(rows.nth(2).getByTestId("efficiency")).toHaveText("EPA +3.7 · 3.36 pts/opp · WR avg 3.70");
+  // an ok row with nothing to divide by shows em dashes, not blanks
+  await expect(rows.filter({ hasText: "Will Shipley" }).getByTestId("efficiency")).toHaveText("EPA — · — pts/opp · RB avg 3.02");
+  // processing and no-breakdown rows show nothing extra
+  await expect(rows.filter({ hasText: "DK Metcalf" }).getByTestId("efficiency")).toHaveCount(0);
+  await expect(rows.filter({ hasText: "Jake Elliott" }).getByTestId("efficiency")).toHaveCount(0);
+  await expect(page.getByTestId("efficiency")).toHaveCount(6);
   // starters come before the bench divider
   const bench = page.getByRole("heading", { name: "Bench" });
   const benchY = (await bench.boundingBox())!.y;
@@ -47,12 +56,11 @@ test("team page lists starters then bench with source bars", async ({ page }) =>
 test("player page shows play list with EPA and adjustment row when non-zero", async ({ page }) => {
   await page.goto("/u/joey/L1/11/4663");
   await expect(page.getByRole("heading", { name: "A.J. Brown" })).toBeVisible();
-  await expect(page.getByText("Q4 · 15-yd TD catch · +8.5")).toBeVisible();
-  await expect(page.getByText("Q2 · 33-yd catch · +4.3")).toBeVisible();
+  await expect(page.getByText("Q4 · 15-yd TD catch · +8.5 pts · +2.1 EPA")).toBeVisible();
+  await expect(page.getByText("Q2 · 33-yd catch · +4.3 pts · +1.1 EPA")).toBeVisible();
   await expect(page.getByText("Other / adjustments")).toBeVisible();
   await expect(page.getByTestId("adjustment-row")).toContainText("+2.0");
   await expect(page.getByTestId("adjustment-row")).toContainText("Stat corrections or scoring settings we don't break down yet.");
-  await expect(page.getByText(/EPA/).first()).toBeVisible();
   // the incomplete target is not a scoring play
   await expect(page.getByText("Incomplete target")).toHaveCount(0);
   await page.screenshot({ path: path.join(OUT, "player.png"), fullPage: true });
@@ -60,10 +68,10 @@ test("player page shows play list with EPA and adjustment row when non-zero", as
 
 test("QB rows show 2 decimals and add up to Sleeper's total with no adjustment", async ({ page }) => {
   await page.goto("/u/joey/L1/11/6904");
-  await expect(page.getByText("Q1 · 4-yd TD pass from the 4 · +4.16")).toBeVisible();
-  await expect(page.getByText("Q2 · 40-yd pass · +1.6")).toBeVisible();
-  await expect(page.getByText("Q3 · 1-yd rush TD from the 1 · +6.1")).toBeVisible();
-  await expect(page.getByText("Q4 · Interception · −2.0")).toBeVisible();
+  await expect(page.getByText("Q1 · 4-yd TD pass from the 4 · +4.16 pts · +1.9 EPA")).toBeVisible();
+  await expect(page.getByText("Q2 · 40-yd pass · +1.6 pts · +1.1 EPA")).toBeVisible();
+  await expect(page.getByText("Q3 · 1-yd rush TD from the 1 · +6.1 pts · +0.6 EPA")).toBeVisible();
+  await expect(page.getByText("Q4 · Interception · −2.0 pts · −4.2 EPA")).toBeVisible();
   await expect(page.getByText("Other / adjustments")).toHaveCount(0);
   await expect(page.getByText("Sleeper total")).toBeVisible();
   await expect(page.locator("li", { hasText: "Sleeper total" })).toContainText("9.86");
@@ -136,5 +144,38 @@ test("no horizontal scroll at 390px", async ({ page }) => {
     await page.goto(url);
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw, url).toBeLessThanOrEqual(cw);
+  }
+});
+
+test("player page compares points and EPA, and points per opportunity to the position average", async ({ page }) => {
+  await page.goto("/u/joey/L1/11/4663");
+  const tile = (label: string) => page.locator("dl > div", { has: page.getByText(label, { exact: true }) }).locator("dd");
+  await expect(tile("Fantasy points")).toHaveText("18.8");
+  await expect(tile("Value created (EPA)")).toHaveText("+3.7");
+  await expect(tile("Points per opportunity")).toHaveText("3.36");
+  await expect(tile("WR avg")).toHaveText("3.70");
+  await expect(tile("Opportunities")).toHaveText("5");
+  // a player with no opportunities shows —
+  await page.goto("/u/joey/L1/11/7000");
+  await expect(page.getByText("Breakdown")).toHaveCount(0);
+  await expect(tile("Points per opportunity")).toHaveText("—");
+  await expect(tile("Value created (EPA)")).toHaveText("—");
+});
+
+test("low-value plays are muted via data-low-value, with no label", async ({ page }) => {
+  await page.goto("/u/joey/L1/11/6904");
+  const low = page.locator('li[data-low-value="true"]');
+  await expect(low).toHaveCount(1);
+  await expect(low).toContainText("1-yd rush TD from the 1");
+  await page.goto("/u/joey/L1/11/4663");
+  await expect(page.locator('li[data-low-value="true"]')).toHaveCount(0);
+});
+
+test("no verdict labels anywhere", async ({ page }) => {
+  for (const url of ["/u/joey/L1/11", "/u/joey/L1/11/4663", "/u/joey/L1/11/6904", "/u/joey/L1/11/4866", "/u/joey/L1/10"]) {
+    await page.goto(url);
+    for (const label of ["TD-dependent", "Big-play driven", "Volume, no luck", "Efficient", "Quiet day"]) {
+      await expect(page.getByText(label), `${url} ${label}`).toHaveCount(0);
+    }
   }
 });
