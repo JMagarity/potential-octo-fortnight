@@ -6,11 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       week:
-        description: "Week (blank = latest in pbp)"
+        description: "Week (blank = latest in pbp and the week before)"
         required: false
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
 jobs:
   load:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

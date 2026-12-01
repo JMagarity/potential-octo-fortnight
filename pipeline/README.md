@@ -5,7 +5,7 @@ Loads nflverse play-by-play stat lines, the Sleeper->GSIS id map and snap counts
     python -m venv .venv && .venv/bin/pip install -e '.[dev]'
     DATABASE_URL=postgresql://... .venv/bin/python -m snap_pipeline.run --season 2026 [--week N]
 
-`--week` defaults to the latest week present in the season's play-by-play. Schema: `../db/schema.sql` (applied automatically, idempotent).
+Without `--week` it loads the latest week present in the season's play-by-play **and the week before it**, so late games and stat corrections to last week are picked up. Schema: `../db/schema.sql` (applied automatically, idempotent).
 
 ## Notes
 - Snap counts are keyed by PFR player id; they are joined to `gsis_id` through `ff_playerids.pfr_id`. Unmapped players are dropped. `offense_pct` is a 0..1 fraction.
