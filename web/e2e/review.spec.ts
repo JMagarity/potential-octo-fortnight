@@ -3,7 +3,8 @@ import path from "node:path";
 
 const OUT = path.resolve(__dirname, "../../.superpowers/sdd/2026-11-30-core-point-breakdown");
 
-test("username → league list → defaults to latest completed week", async ({ page }) => {
+test("username → league list → defaults to the newest loaded week", async ({ page }) => {
+  // Fixture: Sleeper says week 13, the pipeline has loaded through week 11.
   await page.goto("/");
   await expect(page.getByText("See where every fantasy point came from.")).toBeVisible();
   await page.getByLabel("Sleeper username").fill("joey");
@@ -18,10 +19,11 @@ test("username → league list → defaults to latest completed week", async ({ 
 
 test("team page lists starters then bench with verdict chips and source bars", async ({ page }) => {
   await page.goto("/u/joey/L1/11");
+  await expect(page.getByText("69.36", { exact: true })).toBeVisible(); // Sleeper's team score
   const rows = page.getByTestId("player-row");
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(10);
   await expect(rows.nth(0)).toContainText("Jalen Hurts");
-  await expect(rows.nth(0)).toContainText("9.9");
+  await expect(rows.nth(0)).toContainText("9.86");
   await expect(rows.nth(0).getByTestId("verdict")).toHaveText("TD-dependent");
   await expect(rows.nth(0).getByTestId("source-bar")).toBeVisible();
   await expect(rows.nth(1).getByTestId("verdict")).toHaveText("Big-play driven");
@@ -32,6 +34,15 @@ test("team page lists starters then bench with verdict chips and source bars", a
   expect((await rows.nth(7).boundingBox())!.y).toBeGreaterThan(benchY);
   await expect(page.getByText("Breakdown still processing for this game")).toBeVisible();
   await expect(page.getByText("Breakdown not available yet").first()).toBeVisible();
+  // raw ff_playerids kicker position "PK" and an IDP linebacker are not stuck "processing"
+  const kicker = rows.filter({ hasText: "Jake Elliott" });
+  await expect(kicker).toContainText("PK");
+  await expect(kicker).toContainText("Breakdown not available yet");
+  const lb = rows.filter({ hasText: "Zack Baun" });
+  await expect(lb).toContainText("LB");
+  await expect(lb).toContainText("11.5");
+  await expect(lb).toContainText("Breakdown not available yet");
+  await expect(page.getByText("Breakdown still processing for this game")).toHaveCount(1);
   await page.screenshot({ path: path.join(OUT, "team.png"), fullPage: true });
 });
 
@@ -42,15 +53,56 @@ test("player page shows play list with EPA and adjustment row when non-zero", as
   await expect(page.getByText("Q2 · 33-yd catch · +4.3")).toBeVisible();
   await expect(page.getByText("Other / adjustments")).toBeVisible();
   await expect(page.getByTestId("adjustment-row")).toContainText("+2.0");
+  await expect(page.getByTestId("adjustment-row")).toContainText("Stat corrections or scoring settings we don't break down yet.");
   await expect(page.getByText(/EPA/).first()).toBeVisible();
+  // the incomplete target is not a scoring play
+  await expect(page.getByText("Incomplete target")).toHaveCount(0);
   await page.screenshot({ path: path.join(OUT, "player.png"), fullPage: true });
 });
 
-test("no adjustment row when adjustment rounds to zero", async ({ page }) => {
+test("QB rows show 2 decimals and add up to Sleeper's total with no adjustment", async ({ page }) => {
   await page.goto("/u/joey/L1/11/6904");
+  await expect(page.getByText("Q1 · 4-yd TD pass from the 4 · +4.16")).toBeVisible();
+  await expect(page.getByText("Q2 · 40-yd pass · +1.6")).toBeVisible();
   await expect(page.getByText("Q3 · 1-yd rush TD from the 1 · +6.1")).toBeVisible();
   await expect(page.getByText("Q4 · Interception · −2.0")).toBeVisible();
   await expect(page.getByText("Other / adjustments")).toHaveCount(0);
+  await expect(page.getByText("Sleeper total")).toBeVisible();
+  await expect(page.locator("li", { hasText: "Sleeper total" })).toContainText("9.86");
+  // legend sums to the total: TDs +10.0, Yards +1.86, Other −2.0
+  const legend = page.getByTestId("source-bar");
+  await expect(legend).toContainText("TDs +10.0");
+  await expect(legend).toContainText("Yards +1.86");
+  await expect(legend).toContainText("Other −2.0");
+  await page.screenshot({ path: path.join(OUT, "player-qb.png"), fullPage: true });
+});
+
+test("0-yard carries count as touches but aren't listed as scoring plays", async ({ page }) => {
+  await page.goto("/u/joey/L1/11/4866");
+  await expect(page.locator("div", { hasText: /^Touches/ }).locator("dd")).toHaveText("5");
+  await expect(page.getByText(/0-yd rush/)).toHaveCount(0);
+});
+
+test("past week uses that week's matchup lineup, not today's roster", async ({ page }) => {
+  await page.goto("/u/joey/L1/10");
+  await expect(page.getByText("25.58", { exact: true })).toBeVisible();
+  const rows = page.getByTestId("player-row");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("Jalen Hurts");
+  await expect(rows.nth(1)).toContainText("Jahan Dotson"); // started week 10, bench in week 11
+  await expect(rows.nth(1)).toContainText("10.1");
+  await expect(rows.nth(3)).toContainText("Old Guy"); // since dropped
+  const benchY = (await page.getByRole("heading", { name: "Bench" }).boundingBox())!.y;
+  expect((await rows.nth(1).boundingBox())!.y).toBeLessThan(benchY);
+  expect((await rows.nth(3).boundingBox())!.y).toBeGreaterThan(benchY);
+  await expect(page.getByText("A.J. Brown")).toHaveCount(0); // acquired after week 10
+});
+
+test("week with no matchup shows a clear state", async ({ page }) => {
+  await page.goto("/u/joey/L1/12");
+  await expect(page.getByText("No matchup for this week.")).toBeVisible();
+  await page.goto("/u/joey/L1/12/4663");
+  await expect(page.getByText("No matchup for this week.")).toBeVisible();
 });
 
 test("unknown username shows a clear message", async ({ page }) => {
@@ -82,7 +134,7 @@ test("Sleeper down shows a retry message", async ({ page }) => {
 });
 
 test("no horizontal scroll at 390px", async ({ page }) => {
-  for (const url of ["/", "/u/joey", "/u/joey/L1/11", "/u/joey/L1/11/4663"]) {
+  for (const url of ["/", "/u/joey", "/u/joey/L1/11", "/u/joey/L1/11/4663", "/u/joey/L1/11/6904", "/u/joey/L1/10", "/u/joey/L1/12"]) {
     await page.goto(url);
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw, url).toBeLessThanOrEqual(cw);
