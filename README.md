@@ -57,5 +57,5 @@ Totals always match Sleeper because each player's total is Sleeper's own number.
 - TE premium (`bonus_rec_te`). It needs a position join in scoring and is not modeled.
 - Return touchdowns and fumble-recovery touchdowns.
 - A second fumbler on the same play (only the first fumbler is credited with `fum_lost`).
-- Sacks, which are not counted as pass attempts and carry no stat line of their own.
+- Sacks are not pass attempts. They are stored as `pass_sack` / `pass_sack_yd` on the passer (unscored unless your league scores them) so a QB's EPA includes them. After deploying this change, reload all completed weeks so sack rows exist.
 - Kickers, team defenses, IDP and punters show Sleeper's total with no play breakdown.

@@ -26,10 +26,10 @@ test("team page lists starters then bench with source bars", async ({ page }) =>
   await expect(rows.nth(0)).toContainText("9.86");
   await expect(rows.nth(0).getByTestId("source-bar")).toBeVisible();
   // points, EPA and per-opportunity vs the position average on each breakdown row
-  await expect(rows.nth(0).getByTestId("efficiency")).toHaveText("EPA −0.6 · 2.47 pts/opp · QB avg 3.72");
-  await expect(rows.nth(2).getByTestId("efficiency")).toHaveText("EPA +3.7 · 3.36 pts/opp · WR avg 3.70");
+  await expect(rows.nth(0).getByTestId("efficiency")).toHaveText("EPA\u00a0−2.1 · 2.47\u00a0pts/opp (4) · QB\u00a0avg\u00a00.52");
+  await expect(rows.nth(2).getByTestId("efficiency")).toHaveText("EPA\u00a0+3.7 · 3.36\u00a0pts/opp (5) · WR\u00a0avg\u00a01.80");
   // an ok row with nothing to divide by shows em dashes, not blanks
-  await expect(rows.filter({ hasText: "Will Shipley" }).getByTestId("efficiency")).toHaveText("EPA — · — pts/opp · RB avg 3.02");
+  await expect(rows.filter({ hasText: "Will Shipley" }).getByTestId("efficiency")).toHaveText("EPA\u00a0— · —\u00a0pts/opp (0) · RB\u00a0avg\u00a00.88");
   // processing and no-breakdown rows show nothing extra
   await expect(rows.filter({ hasText: "DK Metcalf" }).getByTestId("efficiency")).toHaveCount(0);
   await expect(rows.filter({ hasText: "Jake Elliott" }).getByTestId("efficiency")).toHaveCount(0);
@@ -152,13 +152,18 @@ test("player page compares points and EPA, and points per opportunity to the pos
   const tile = (label: string) => page.locator("dl > div", { has: page.getByText(label, { exact: true }) }).locator("dd");
   await expect(tile("Fantasy points")).toHaveText("18.8");
   await expect(tile("Value created (EPA)")).toHaveText("+3.7");
-  await expect(tile("Points per opportunity")).toHaveText("3.36");
-  await expect(tile("WR avg")).toHaveText("3.70");
+  await expect(tile("Play points / opp")).toHaveText("3.36");
+  // the rate's inputs are shown (play-level points, not Sleeper's total) and the adjustment is called out
+  await expect(page.locator("dl > div", { has: page.getByText("Play points / opp", { exact: true }) }).getByTestId("tile-note")).toHaveText([
+    "16.8\u00a0pts on 5\u00a0opp",
+    "Excludes bonuses and adjustments",
+  ]);
+  await expect(tile("WR avg")).toHaveText("1.80");
   await expect(tile("Opportunities")).toHaveText("5");
   // a player with no opportunities shows —
   await page.goto("/u/joey/L1/11/7000");
   await expect(page.getByText("Breakdown")).toHaveCount(0);
-  await expect(tile("Points per opportunity")).toHaveText("—");
+  await expect(tile("Play points / opp")).toHaveText("—");
   await expect(tile("Value created (EPA)")).toHaveText("—");
 });
 

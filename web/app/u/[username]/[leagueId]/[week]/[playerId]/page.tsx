@@ -4,7 +4,7 @@ import { BreakdownNote } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
-import { formatEpa, formatRate, formatTotal, scoringPlays } from "@/lib/playSummary";
+import { formatEpa, formatPlayInputs, formatRate, formatTotal, scoringPlays } from "@/lib/playSummary";
 import { EmptyState, LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 export default async function PlayerPage({
@@ -33,10 +33,17 @@ export default async function PlayerPage({
   if (!player) return <EmptyState title="That player isn't on this roster" href={back} action={`Back to Week ${week}`} />;
 
   const a = player.advanced;
-  const stats = [
+  const bd = player.breakdown;
+  // The rate divides play-level points (not Sleeper's total), so show its inputs next to it.
+  const rateNotes: string[] = [];
+  if (bd) {
+    rateNotes.push(formatPlayInputs(bd.playSum, a.opportunities));
+    if (bd.adjustment !== 0) rateNotes.push("Excludes bonuses and adjustments");
+  }
+  const stats: { label: string; value: string; notes?: string[] }[] = [
     { label: "Fantasy points", value: formatTotal(player.total) },
     { label: "Value created (EPA)", value: formatEpa(a.epaTotal) ?? "—" },
-    { label: "Points per opportunity", value: formatRate(a.pointsPerOpp) },
+    { label: "Play points / opp", value: formatRate(a.pointsPerOpp), notes: rateNotes },
     { label: `${player.position} avg`, value: formatRate(a.positionPointsPerOpp) },
     { label: "Snap share", value: a.snapPct == null ? "—" : `${Math.round(a.snapPct)}%` },
     { label: "Touches", value: String(a.touches) },
@@ -67,6 +74,9 @@ export default async function PlayerPage({
               <div key={s.label} className="bg-turf px-3 py-3">
                 <dt className="text-sm text-chalk-dim">{s.label}</dt>
                 <dd className="num font-display text-3xl font-extrabold">{s.value}</dd>
+                {s.notes?.map((n) => (
+                  <p key={n} data-testid="tile-note" className="num mt-0.5 text-xs text-chalk-dim">{n}</p>
+                ))}
               </div>
             ))}
           </dl>

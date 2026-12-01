@@ -20,6 +20,7 @@ const d = data as unknown as {
   players: Record<string, PlayerMeta>;
   statLines: Record<string, Record<string, StatLine[]>>;
   snaps: Record<string, Record<string, number>>;
+  leagueTotals: Record<string, Record<string, number>>;
 };
 
 export async function getUser(username: string) {
@@ -54,10 +55,11 @@ const deps: ReviewDeps = {
       const byId = d.snaps[String(week)] ?? {};
       return new Map(gsisIds.filter((g) => byId[g] != null).map((g) => [g, byId[g]]));
     },
-    // Season-to-date totals per position, summed from the fixture's own stat lines (weeks 1..throughWeek).
+    // Season-to-date totals per position: synthetic league-wide totals (realistic averages) plus the fixture's own stat lines (weeks 1..throughWeek).
     getPositionStatTotals: async (_season, throughWeek, positions) => {
       const posOf = new Map(Object.values(d.players).filter((m) => m.gsisId).map((m) => [m.gsisId as string, m.position]));
       const out = new Map<string, Record<string, number>>();
+      for (const pos of positions) if (d.leagueTotals[pos]) out.set(pos, { ...d.leagueTotals[pos] });
       for (const [week, byId] of Object.entries(d.statLines)) {
         if (Number(week) > throughWeek) continue;
         for (const [gsisId, lines] of Object.entries(byId)) {

@@ -361,6 +361,20 @@
       "pass_int": 1,
       "pass_att": 1
      }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 2100,
+     "qtr": 3,
+     "clock": "6:40",
+     "description": "J.Hurts sacked for -7 yards",
+     "yardline100": 45,
+     "epa": -1.5,
+     "yac": null,
+     "stats": {
+      "pass_sack": 1,
+      "pass_sack_yd": -7
+     }
     }
    ],
    "00-4866": [
@@ -592,5 +606,45 @@
    "00-6797": 0.41,
    "00-7000": 0.03
   }
- }
+ },
+ "leagueTotals": {
+  "QB": {
+   "pass_att": 1000,
+   "rush_att": 100,
+   "pass_yd": 6600,
+   "pass_td": 70,
+   "pass_int": 25,
+   "rush_yd": 450,
+   "rush_td": 5,
+   "fum_lost": 8
+  },
+  "RB": {
+   "rush_att": 1000,
+   "rec_tgt": 300,
+   "rush_yd": 4700,
+   "rush_td": 34,
+   "rec": 240,
+   "rec_yd": 1800,
+   "rec_td": 9,
+   "fum_lost": 6
+  },
+  "WR": {
+   "rush_att": 20,
+   "rec_tgt": 1500,
+   "rush_yd": 150,
+   "rush_td": 1,
+   "rec": 1000,
+   "rec_yd": 12500,
+   "rec_td": 75,
+   "fum_lost": 5
+  },
+  "TE": {
+   "rec_tgt": 800,
+   "rec": 520,
+   "rec_yd": 5300,
+   "rec_td": 34,
+   "fum_lost": 2
+  }
+ },
+ "_leagueTotals_comment": "Synthetic league-wide season-to-date totals added to the fixture lines so position averages are realistic in PPR (about QB 0.5, RB 0.9, WR 1.8, TE 1.5 pts/opp)."
 }
