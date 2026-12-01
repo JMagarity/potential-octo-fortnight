@@ -30,6 +30,7 @@ The app needs `DATABASE_URL` to show data. Copy `web/.env.example` to `web/.env.
 
 1. **Create the database.** Make a Neon Postgres database and copy its connection string. Apply the schema:
 
+       export DATABASE_URL='postgresql://...'
        psql "$DATABASE_URL" -f db/schema.sql
 
    The schema is idempotent. The pipeline also applies it on each run.
@@ -41,10 +42,20 @@ The app needs `DATABASE_URL` to show data. Copy `web/.env.example` to `web/.env.
        DATABASE_URL=postgresql://... python -m snap_pipeline.run --season 2026 --week 1
        DATABASE_URL=postgresql://... python -m snap_pipeline.run --season 2026 --week 2
 
-   Repeat for each completed week through the current one.
+   Repeat for each week through the last completed week. After that, a run without `--week` loads the latest week in the play-by-play and the week before it.
 
 3. **Put the code on GitHub and add the secret.** Push this repo to GitHub. In the repo settings, add an Actions secret named `DATABASE_URL` with the same connection string. The scheduled workflow `.github/workflows/pipeline.yml` then refreshes the data on its own. It reads an optional repo variable `SEASON` and defaults to 2026.
 
-4. **Deploy the web app on Vercel.** Import the GitHub repo into Vercel and set the Root Directory to `web`. Use the Pro plan, since the free plan does not allow commercial use. Add an environment variable `DATABASE_URL` for the production environment.
+4. **Deploy the web app on Vercel.** Import the GitHub repo into Vercel and set the Root Directory to `web`. Use the Pro plan, since the free plan does not allow commercial use. Add an environment variable `DATABASE_URL` for the production environment. On Vercel use Neon's **pooled** connection string (the host contains `-pooler`), since serverless functions open many short-lived connections.
 
 5. **Verify.** Open the production URL, enter your Sleeper username, and check that each player's total for the latest completed week matches the Sleeper app.
+
+## Known gaps
+
+Totals always match Sleeper because each player's total is Sleeper's own number. The parts below are not broken down play by play yet, so they show up in the labeled "Other / adjustments" row on the player page:
+
+- TE premium (`bonus_rec_te`). It needs a position join in scoring and is not modeled.
+- Return touchdowns and fumble-recovery touchdowns.
+- A second fumbler on the same play (only the first fumbler is credited with `fum_lost`).
+- Sacks, which are not counted as pass attempts and carry no stat line of their own.
+- Kickers, team defenses, IDP and punters show Sleeper's total with no play breakdown.
