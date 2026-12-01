@@ -1,4 +1,5 @@
 """Load extracted stat lines, player ids and snap counts into Postgres (all upserts, re-runnable)."""
+import logging
 from pathlib import Path
 
 import polars as pl
@@ -6,6 +7,7 @@ from psycopg.types.json import Jsonb
 
 from snap_pipeline.extract import STAT_KEYS, extract_stat_lines
 
+log = logging.getLogger(__name__)
 SCHEMA_SQL = Path(__file__).resolve().parents[2] / "db" / "schema.sql"
 # nflreadpy fetches this via github.com/.../raw/..., which some proxies block; raw.githubusercontent.com is the same file.
 FF_PLAYERIDS_FALLBACK_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
@@ -16,14 +18,34 @@ def apply_schema(conn) -> None:
     conn.commit()
 
 
+def _normalize_ids(df: pl.DataFrame) -> pl.DataFrame:
+    """Cast id columns to text ("4866", never "4866.0"); drop rows with null/empty sleeper_id."""
+    def as_id(col: str) -> pl.Expr:
+        c = pl.col(col)
+        if df.schema[col].is_float():
+            c = c.cast(pl.Int64, strict=False)
+        return c.cast(pl.Utf8).str.strip_chars().replace("", None).alias(col)
+
+    present = [c for c in ("sleeper_id", "gsis_id", "pfr_id") if c in df.columns]
+    return (df.with_columns([as_id(c) for c in present])
+            .filter(pl.col("sleeper_id").is_not_null()))
+
+
 def fetch_player_ids() -> pl.DataFrame:
-    """nflverse/dynastyprocess ff_playerids (sleeper_id, gsis_id, pfr_id, name, position, ...)."""
+    """nflverse/dynastyprocess ff_playerids (sleeper_id, gsis_id, pfr_id, name, position, ...).
+
+    Ids are always returned as text. Only network/HTTP failures of the primary loader trigger the
+    raw.githubusercontent.com fallback (logged); anything else propagates.
+    """
     import nflreadpy
 
     try:
-        return nflreadpy.load_ff_playerids()
-    except Exception:
-        return pl.read_csv(FF_PLAYERIDS_FALLBACK_URL, infer_schema_length=0)
+        df = nflreadpy.load_ff_playerids()
+    except (ConnectionError, OSError) as e:
+        log.warning("nflreadpy.load_ff_playerids failed (%s); falling back to %s",
+                    e, FF_PLAYERIDS_FALLBACK_URL)
+        df = pl.read_csv(FF_PLAYERIDS_FALLBACK_URL, infer_schema_length=0)
+    return _normalize_ids(df)
 
 
 def _nonzero(stats: dict) -> dict:

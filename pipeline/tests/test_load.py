@@ -83,3 +83,45 @@ def test_snap_counts_join_pfr_to_gsis(db):
     assert rows == [("G1", 0.75), ("G2", 0.5)]
     assert load_snap_counts(db, 2025, 1, snaps=snaps, ids=ids) == 2
     assert count(db, "SELECT count(*) FROM snap_counts") == 2
+
+
+def test_fetch_player_ids_normalises_numeric_ids(monkeypatch):
+    import nflreadpy
+    from snap_pipeline.load import fetch_player_ids
+    raw = pl.DataFrame({"sleeper_id": [4866.0, 7.0, None], "gsis_id": ["G1", "G2", "G3"],
+                        "pfr_id": ["P1", None, "P3"], "name": ["a", "b", "c"],
+                        "position": ["RB", "WR", "TE"]})
+    monkeypatch.setattr(nflreadpy, "load_ff_playerids", lambda: raw)
+    out = fetch_player_ids()
+    assert out["sleeper_id"].to_list() == ["4866", "7"]
+    assert out.schema["sleeper_id"] == pl.Utf8
+
+    raw_int = raw.with_columns(pl.col("sleeper_id").fill_null(0).cast(pl.Int64))
+    monkeypatch.setattr(nflreadpy, "load_ff_playerids", lambda: raw_int)
+    assert fetch_player_ids()["sleeper_id"].to_list() == ["4866", "7", "0"]
+
+
+def test_fetch_player_ids_falls_back_on_network_error_and_logs(monkeypatch, caplog):
+    import nflreadpy
+    import snap_pipeline.load as load
+
+    def boom():
+        raise ConnectionError("403")
+    monkeypatch.setattr(nflreadpy, "load_ff_playerids", boom)
+    monkeypatch.setattr(pl, "read_csv", lambda *a, **k: pl.DataFrame(
+        {"sleeper_id": ["4866", ""], "gsis_id": ["G1", "G2"]}))
+    with caplog.at_level("WARNING"):
+        out = load.fetch_player_ids()
+    assert out["sleeper_id"].to_list() == ["4866"]
+    assert "falling back" in caplog.text
+
+
+def test_fetch_player_ids_does_not_mask_other_errors(monkeypatch):
+    import nflreadpy
+    from snap_pipeline.load import fetch_player_ids
+
+    def bug():
+        raise KeyError("schema change")
+    monkeypatch.setattr(nflreadpy, "load_ff_playerids", bug)
+    with pytest.raises(KeyError):
+        fetch_player_ids()
