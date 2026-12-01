@@ -6,7 +6,11 @@ import * as sleeper from "@/lib/sleeper";
 
 // NODE_ENV is inlined at build time, so the fixture import is dropped from production bundles.
 const fixtures = process.env.NODE_ENV !== "production" && process.env.SNAP_FIXTURES === "1";
-const fx = () => import("@/e2e/fixtures/adapter");
+// The literal NODE_ENV check lets the bundler drop this import from production builds.
+async function fx() {
+  if (process.env.NODE_ENV === "production") throw new Error("fixtures are disabled in production");
+  return import("@/e2e/fixtures/adapter");
+}
 
 export const getUser: typeof sleeper.getUser = (u) => (fixtures ? fx().then((m) => m.getUser(u)) : sleeper.getUser(u));
 export const getLeagues: typeof sleeper.getLeagues = (id, s) =>
