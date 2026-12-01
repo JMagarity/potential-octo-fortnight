@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPlayRow, formatPoints, playSummary, scoringPlays } from "./playSummary";
+import { formatPlayRow, formatPoints, formatTotal, legendValues, playSummary, scoringPlays } from "./playSummary";
 
 const base = { qtr: 3, description: "", yardline100: null as number | null };
 const play = (stats: Record<string, number>, over: Partial<typeof base> = {}, points = 0) => ({ ...base, ...over, stats, points });
@@ -9,6 +9,38 @@ describe("formatPoints", () => {
     expect(formatPoints(6.1)).toBe("+6.1");
     expect(formatPoints(-2)).toBe("−2.0");
     expect(formatPoints(0)).toBe("+0.0");
+  });
+  it("shows 2 decimals when the points aren't a multiple of 0.1", () => {
+    expect(formatPoints(6.14)).toBe("+6.14");
+    expect(formatPoints(0.04)).toBe("+0.04");
+    expect(formatPoints(-0.36)).toBe("−0.36");
+    expect(formatPoints(4.16)).toBe("+4.16");
+    expect(formatPoints(1.6000000000000001)).toBe("+1.6");
+    expect(formatPoints(0.30000000000000004)).toBe("+0.3");
+  });
+});
+
+describe("formatTotal", () => {
+  it("unsigned, same precision rule", () => {
+    expect(formatTotal(9.86)).toBe("9.86");
+    expect(formatTotal(15.1)).toBe("15.1");
+    expect(formatTotal(8)).toBe("8.0");
+    expect(formatTotal(-1.5)).toBe("−1.5");
+  });
+});
+
+describe("legendValues", () => {
+  const sum = (v: { value: number }[]) => Math.round(v.reduce((s, x) => s + x.value, 0) * 100) / 100;
+  it("legend values add up exactly to the displayed total", () => {
+    // 25 QB completions at 0.04/yd: 1-decimal rounding would drift from the total
+    const v = legendValues({ td: 4, yards: 11.88, receptions: 0, other: -2 }, 13.92);
+    expect(v.map((x) => [x.key, formatPoints(x.value)])).toEqual([["td", "+4.0"], ["yards", "+11.88"], ["other", "−1.96"]]);
+    expect(sum(v)).toBe(13.92);
+  });
+  it("folds the gap to Sleeper's total into Other and drops zero segments", () => {
+    const v = legendValues({ td: 6, yards: 3.46, receptions: 2, other: 0 }, 12.46);
+    expect(v).toEqual([{ key: "td", value: 6 }, { key: "yards", value: 3.46 }, { key: "receptions", value: 2 }, { key: "other", value: 1 }]);
+    expect(legendValues({ td: 0, yards: 1.55, receptions: 1, other: 0 }, 2.55).map((x) => x.key)).toEqual(["yards", "receptions"]);
   });
 });
 
@@ -56,6 +88,10 @@ describe("formatPlayRow", () => {
   it("matches the spec format", () => {
     expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, { yardline100: 1 }, 6.1))).toBe("Q3 · 1-yd rush TD from the 1 · +6.1");
     expect(formatPlayRow(play({ pass_int: 1 }, { qtr: 4 }, -2))).toBe("Q4 · Interception · −2.0");
+  });
+  it("2-decimal play rows so QB lists sum", () => {
+    expect(formatPlayRow(play({ rush_yd: 1, rush_td: 1 }, {}, 6.14))).toBe("Q3 · 1-yd rush TD · +6.14");
+    expect(formatPlayRow(play({ pass_yd: 9 }, {}, 0.36))).toBe("Q3 · 9-yd pass · +0.36");
   });
   it("labels overtime", () => {
     expect(formatPlayRow(play({ rec: 1, rec_yd: 5 }, { qtr: 5 }, 1.5))).toBe("OT · 5-yd catch · +1.5");

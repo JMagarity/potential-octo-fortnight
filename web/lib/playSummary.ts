@@ -8,12 +8,47 @@ export type SummaryPlay = {
 
 const MAX_FALLBACK = 48;
 
-const r1 = (n: number) => Math.round(n * 10) / 10;
+const r2 = (n: number) => Math.round((n + Math.sign(n) * Number.EPSILON) * 100) / 100;
+
+/** |n| with 1 decimal, or 2 when it isn't a multiple of 0.1 (0.04/pass-yd scoring), so rows sum exactly. */
+function magnitude(n: number): string {
+  const v = Math.abs(r2(n));
+  const tenths = Math.round(v * 100) % 10 === 0;
+  return v.toFixed(tenths ? 1 : 2);
+}
 
 export function formatPoints(points: number): string {
-  const v = r1(points);
-  const abs = Math.abs(v).toFixed(1);
-  return v < 0 ? `−${abs}` : `+${abs}`;
+  return `${r2(points) < 0 ? "−" : "+"}${magnitude(points)}`;
+}
+
+/** Unsigned (minus only when negative) total with the same precision rule as formatPoints. */
+export function formatTotal(points: number): string {
+  return `${r2(points) < 0 ? "−" : ""}${magnitude(points)}`;
+}
+
+export type SourceKey = "td" | "yards" | "receptions" | "other";
+
+/**
+ * Legend values for the source bar, rounded to cents. "Other" is computed from the rounded
+ * TD/yards/catches values and Sleeper's total, so the legend always sums to the total shown
+ * (any gap to Sleeper lands in Other). Zero segments are dropped.
+ */
+export function legendValues(
+  bySource: Record<SourceKey, number>,
+  total: number,
+): { key: SourceKey; value: number }[] {
+  const td = r2(bySource.td);
+  const yards = r2(bySource.yards);
+  const receptions = r2(bySource.receptions);
+  const other = r2(r2(total) - td - yards - receptions);
+  return (
+    [
+      { key: "td", value: td },
+      { key: "yards", value: yards },
+      { key: "receptions", value: receptions },
+      { key: "other", value: other },
+    ] as { key: SourceKey; value: number }[]
+  ).filter((x) => x.value !== 0);
 }
 
 const has = (s: Record<string, number>, k: string) => (s[k] ?? 0) > 0;

@@ -3,6 +3,7 @@ import { PlayerRow } from "@/components/PlayerRow";
 import { LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 import { parseWeek, safeDecode } from "@/lib/params";
 import { WeekPicker } from "@/components/WeekPicker";
+import { formatTotal } from "@/lib/playSummary";
 
 export default async function TeamPage({ params }: { params: Promise<{ username: string; leagueId: string; week: string }> }) {
   const p = await params;
@@ -42,7 +43,7 @@ export default async function TeamPage({ params }: { params: Promise<{ username:
         <div>
           <h1 className="font-display text-6xl font-black leading-none">Week {week}</h1>
           <p className="mt-1 text-chalk-dim">
-            <span className="num font-semibold text-chalk">{total.toFixed(1)}</span> from starters
+            <span className="num font-semibold text-chalk">{formatTotal(total)}</span> from starters
           </p>
         </div>
         <WeekPicker base={base} current={Math.max(current.week, week)} selected={week} />

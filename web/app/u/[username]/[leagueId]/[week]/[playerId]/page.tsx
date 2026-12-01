@@ -4,7 +4,7 @@ import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
-import { scoringPlays } from "@/lib/playSummary";
+import { formatTotal, scoringPlays } from "@/lib/playSummary";
 import { EmptyState, LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
@@ -57,7 +57,7 @@ export default async function PlayerPage({
             </div>
           )}
         </div>
-        <p className="num font-display text-7xl font-black leading-none">{player.total.toFixed(1)}</p>
+        <p className="num font-display text-7xl font-black leading-none">{formatTotal(player.total)}</p>
       </div>
 
       {player.status === "ok" && player.breakdown ? (

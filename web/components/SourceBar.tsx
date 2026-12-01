@@ -1,25 +1,19 @@
-import { formatPoints } from "@/lib/playSummary";
+import { formatPoints, legendValues, type SourceKey } from "@/lib/playSummary";
 
-type Sources = { td: number; yards: number; receptions: number; other: number };
-
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-const SEGMENTS = [
-  { key: "td", label: "TDs", cls: "bg-gold" },
-  { key: "yards", label: "Yards", cls: "bg-mint" },
-  { key: "receptions", label: "Catches", cls: "bg-chalk" },
-  { key: "other", label: "Other", cls: "bg-clay" },
-] as const;
+const SEGMENTS: Record<SourceKey, { label: string; cls: string }> = {
+  td: { label: "TDs", cls: "bg-gold" },
+  yards: { label: "Yards", cls: "bg-mint" },
+  receptions: { label: "Catches", cls: "bg-chalk" },
+  other: { label: "Other", cls: "bg-clay" },
+};
 
 /**
  * Where the points came from. The reported total is Sleeper's; any gap between
- * it and our play-level sum is folded into "Other" so the segments always add
+ * it and our play-level sum is folded into "Other" so the legend always adds
  * up to the number shown.
  */
-export function SourceBar({ bySource, total }: { bySource: Sources; total: number }) {
-  const gap = total - (bySource.td + bySource.yards + bySource.receptions + bySource.other);
-  const values: Record<(typeof SEGMENTS)[number]["key"], number> = { ...bySource, other: bySource.other + gap };
-  const parts = SEGMENTS.map((s) => ({ ...s, value: r1(values[s.key]) })).filter((s) => s.value !== 0);
+export function SourceBar({ bySource, total }: { bySource: Record<SourceKey, number>; total: number }) {
+  const parts = legendValues(bySource, total).map((p) => ({ ...p, ...SEGMENTS[p.key] }));
   const positive = parts.filter((p) => p.value > 0);
   const sum = positive.reduce((a, p) => a + p.value, 0);
 
