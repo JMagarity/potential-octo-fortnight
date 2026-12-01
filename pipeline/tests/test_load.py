@@ -66,9 +66,33 @@ def test_player_ids_maps_sleeper_to_gsis(db):
         "position": ["RB", "RB", "WR", "TE"],
         "pfr_id": ["PlayA00", "PlayA00", None, None],
     })
-    assert load_player_ids(db, ids=ids) == 1  # dupes collapse; rows missing either id skipped
+    assert load_player_ids(db, ids=ids) == 2  # dupes collapse; rows missing sleeper_id skipped
     assert db.execute("SELECT gsis_id, name, position FROM player_ids WHERE sleeper_id = '4866'"
                       ).fetchone() == ("00-0036223", "A Player", "RB")
+
+
+def test_player_ids_keeps_rows_without_gsis(db):
+    ids = pl.DataFrame({"sleeper_id": ["7"], "gsis_id": [None], "name": ["Rookie"],
+                        "position": ["WR"], "pfr_id": [None]}, schema_overrides={"gsis_id": pl.Utf8})
+    assert load_player_ids(db, ids=ids) == 1
+    assert db.execute("SELECT gsis_id, name, position FROM player_ids WHERE sleeper_id = '7'"
+                      ).fetchone() == (None, "Rookie", "WR")
+
+
+def test_player_ids_prefers_row_with_gsis_on_duplicate_sleeper_id(db):
+    ids = pl.DataFrame({"sleeper_id": ["9", "9"], "gsis_id": [None, "G9"], "name": ["x", "x"],
+                        "position": ["RB", "RB"], "pfr_id": [None, None]})
+    load_player_ids(db, ids=ids)
+    assert db.execute("SELECT gsis_id FROM player_ids WHERE sleeper_id = '9'").fetchone() == ("G9",)
+
+
+def test_player_ids_normalise_pk_to_k(db):
+    ids = pl.DataFrame({"sleeper_id": ["17", "18", "19"], "gsis_id": ["GK", "GL", "GP"],
+                        "name": ["Kicker", "Backer", "Punter"], "position": ["PK", "LB", "PN"],
+                        "pfr_id": [None, None, None]})
+    load_player_ids(db, ids=ids)
+    rows = db.execute("SELECT sleeper_id, position FROM player_ids ORDER BY 1").fetchall()
+    assert rows == [("17", "K"), ("18", "LB"), ("19", "PN")]
 
 
 def test_snap_counts_join_pfr_to_gsis(db):
@@ -114,6 +138,26 @@ def test_fetch_player_ids_falls_back_on_network_error_and_logs(monkeypatch, capl
         out = load.fetch_player_ids()
     assert out["sleeper_id"].to_list() == ["4866"]
     assert "falling back" in caplog.text
+
+
+def test_fetch_player_ids_fallback_treats_na_as_null(monkeypatch, tmp_path):
+    import nflreadpy
+    import snap_pipeline.load as load
+
+    csv = tmp_path / "db_playerids.csv"
+    csv.write_text('sleeper_id,gsis_id,pfr_id,name,position\n'
+                   '4866,00-0036223,BarkSa00,Saquon Barkley,RB\n'
+                   'NA,00-0000001,NA,No Sleeper,WR\n'
+                   '9999,NA,NA,No Gsis,TE\n')
+
+    def boom():
+        raise ConnectionError("403")
+    monkeypatch.setattr(nflreadpy, "load_ff_playerids", boom)
+    monkeypatch.setattr(load, "FF_PLAYERIDS_FALLBACK_URL", str(csv))
+    out = load.fetch_player_ids()
+    assert out["sleeper_id"].to_list() == ["4866", "9999"]
+    assert out["gsis_id"].to_list() == ["00-0036223", None]
+    assert out["pfr_id"].to_list() == ["BarkSa00", None]
 
 
 def test_fetch_player_ids_does_not_mask_other_errors(monkeypatch):

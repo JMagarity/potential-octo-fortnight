@@ -44,7 +44,9 @@ def fetch_player_ids() -> pl.DataFrame:
     except (ConnectionError, OSError) as e:
         log.warning("nflreadpy.load_ff_playerids failed (%s); falling back to %s",
                     e, FF_PLAYERIDS_FALLBACK_URL)
-        df = pl.read_csv(FF_PLAYERIDS_FALLBACK_URL, infer_schema_length=0)
+        # the CSV writes missing values as a literal NA
+        df = pl.read_csv(FF_PLAYERIDS_FALLBACK_URL, infer_schema_length=0,
+                         null_values=["NA", "NULL", ""])
     return _normalize_ids(df)
 
 
@@ -88,10 +90,18 @@ def load_week(conn, season: int, week: int, pbp: pl.DataFrame | None = None) -> 
 
 
 def load_player_ids(conn, ids: pl.DataFrame | None = None) -> int:
-    """Upsert sleeper_id -> gsis_id map. Rows lacking sleeper_id or gsis_id are skipped; dupes collapse."""
+    """Upsert sleeper_id -> gsis_id map.
+
+    Rows lacking sleeper_id are skipped. Rows without gsis_id are kept (gsis_id NULL) so the app
+    still has the player's name and position. Duplicate sleeper_ids collapse, preferring a row
+    with a gsis_id. ff_playerids writes kickers as "PK"; we store Sleeper's "K".
+    """
     ids = fetch_player_ids() if ids is None else ids
-    ids = (ids.filter(pl.col("sleeper_id").is_not_null() & pl.col("gsis_id").is_not_null())
-           .unique(subset=["sleeper_id"], keep="first", maintain_order=True))
+    ids = (ids.filter(pl.col("sleeper_id").is_not_null())
+           .with_row_index("_i")
+           .sort([pl.col("gsis_id").is_null(), pl.col("_i")])
+           .unique(subset=["sleeper_id"], keep="first", maintain_order=True)
+           .with_columns(pl.col("position").replace({"PK": "K"})))
     rows = ids.select("sleeper_id", "gsis_id", "name", "position").rows()
     with conn.transaction(), conn.cursor() as cur:
         cur.executemany(
