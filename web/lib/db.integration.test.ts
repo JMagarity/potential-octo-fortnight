@@ -22,7 +22,8 @@ describe.skipIf(!url)("db.ts against Postgres", () => {
         ('9999', NULL, 'Undrafted Rookie', 'WR'),
         ('1111', '00-0011111', 'Wide Guy', 'WR'),
         ('2222', '00-0022222', 'Other Wide', 'WR'),
-        ('3333', '00-0033333', 'Signal Caller', 'QB');
+        ('3333', '00-0033333', 'Signal Caller', 'QB'),
+        ('3334', '00-0033333', 'Signal Caller (dup id)', 'QB');
       INSERT INTO stat_lines (season, week, game_id, play_id, gsis_id, qtr, clock, description, yardline_100, epa, yac, stats) VALUES
         (2026, 11, '2026_11_PHI_DAL', 300, '00-0036223', 2, '13:12', 'S.Barkley right end for 62 yards, TOUCHDOWN', 62, 5.6, NULL, '{"rush_att": 1, "rush_yd": 62, "rush_td": 1}'),
         (2026, 11, '2026_11_PHI_DAL', 120, '00-0036223', 1, '9:50', 'S.Barkley left tackle for 8 yards', 42, 0.1, NULL, '{"rush_att": 1, "rush_yd": 8}'),

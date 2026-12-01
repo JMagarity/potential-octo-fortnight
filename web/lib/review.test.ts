@@ -87,6 +87,20 @@ describe("buildTeamReview", () => {
     expect(p.advanced.positionPointsPerOpp).toBe(1.47);
   });
 
+  test("points per opportunity uses play-level points, not Sleeper's total, when there is an adjustment", async () => {
+    m(sleeper.getMatchup).mockResolvedValue({
+      starters: ["1"], players: ["1"], playersPoints: { "1": 9.5 }, points: 9.5,
+    });
+    // play-level: 1 rec + 10 yds = 2.0 pts on 2 opportunities; Sleeper says 9.5 (bonuses/corrections)
+    m(db.getStatLines).mockResolvedValue(new Map([["g1", [line({ stats: { rec: 1, rec_yd: 10, rec_tgt: 2 } })]]]));
+    const r = await buildTeamReview("joey", "L1", 12);
+    if (r.kind !== "ok") throw new Error();
+    const p = r.team[0];
+    expect(p.breakdown!.playSum).toBe(2);
+    expect(p.breakdown!.adjustment).toBe(7.5);
+    expect(p.advanced.pointsPerOpp).toBe(1); // 2.0 / 2, not 9.5 / 2 = 4.75
+  });
+
   test("no review has a verdict key", async () => {
     const r = await buildTeamReview("joey", "L1", 12);
     if (r.kind !== "ok") throw new Error();

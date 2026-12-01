@@ -63,7 +63,7 @@ export async function getSnapPct(season: number, week: number, gsisIds: string[]
   return out;
 }
 
-/** Sums every stat key over all players at each position for weeks 1..throughWeek. */
+/** Sums every stat key over all players at each position for weeks 1..throughWeek. One position per gsis_id, so duplicate player_ids rows can't double count. */
 export async function getPositionStatTotals(
   season: number,
   throughWeek: number,
@@ -74,7 +74,8 @@ export async function getPositionStatTotals(
   const rows = await sql()`
     SELECT p.position, kv.key, sum(kv.value::numeric) AS total
     FROM stat_lines s
-    JOIN player_ids p ON p.gsis_id = s.gsis_id
+    JOIN (SELECT DISTINCT ON (gsis_id) gsis_id, position FROM player_ids WHERE gsis_id IS NOT NULL ORDER BY gsis_id, sleeper_id) p
+      ON p.gsis_id = s.gsis_id
     CROSS JOIN LATERAL jsonb_each_text(s.stats) AS kv
     WHERE s.season = ${season} AND s.week <= ${throughWeek} AND p.position IN ${sql()(positions)}
     GROUP BY p.position, kv.key`;

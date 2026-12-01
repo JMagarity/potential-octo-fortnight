@@ -8,6 +8,10 @@ describe("opportunitiesOf", () => {
   test("WR opportunities = rush_att + rec_tgt", () => {
     expect(opportunitiesOf({ rec_tgt: 9, rush_att: 1, pass_att: 1 }, "WR")).toBe(10);
   });
+  test("sacks are not opportunities", () => {
+    expect(opportunitiesOf({ pass_att: 30, pass_sack: 3, pass_sack_yd: -20 }, "QB")).toBe(30);
+    expect(opportunitiesOf({ pass_sack: 1 }, "QB")).toBe(0);
+  });
   test("missing keys count as zero", () => {
     expect(opportunitiesOf({}, "RB")).toBe(0);
   });
