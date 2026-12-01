@@ -37,7 +37,7 @@ def test_stats_stored_as_jsonb_without_zero_keys(db, pbp):
     stats, desc = db.execute(
         "SELECT stats, description FROM stat_lines WHERE play_id = 101 AND gsis_id = 'QB1'"
     ).fetchone()
-    assert stats == {"pass_yd": 12, "pass_td": 1}
+    assert stats == {"pass_yd": 12, "pass_td": 1, "pass_att": 1, "pass_cmp": 1, "pass_fd": 1}
     assert desc
 
 

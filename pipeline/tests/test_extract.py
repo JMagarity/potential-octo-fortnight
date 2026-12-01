@@ -59,15 +59,57 @@ def test_two_point_pass_conversion(sample):
     assert stats_for(out, "WR1")["rec"] == 0
 
 
-def test_failed_two_point_and_incompletion_make_no_lines(sample):
+def test_failed_two_point_makes_no_lines(sample):
     assert lines(sample, 110).height == 0
-    assert lines(sample, 109).height == 0
 
 
-def test_interception_credits_passer(sample):
+def test_incompletion_counts_attempt_and_target(sample):
+    out = lines(sample, 109)
+    qb, wr = stats_for(out, "QB1"), stats_for(out, "WR1")
+    assert (qb["pass_att"], qb["pass_inc"], qb["pass_cmp"]) == (1, 1, 0)
+    assert (wr["rec_tgt"], wr["rec"]) == (1, 0)
+
+
+def test_interception_credits_passer_and_target(sample):
     out = lines(sample, 106)
+    qb = stats_for(out, "QB1")
+    assert (qb["pass_int"], qb["pass_att"], qb["pass_inc"]) == (1, 1, 0)
+    assert stats_for(out, "WR1")["rec_tgt"] == 1
+
+
+def test_completion_counts_attempts_targets_and_first_downs(sample):
+    out = lines(sample, 101)
+    qb, wr = stats_for(out, "QB1"), stats_for(out, "WR1")
+    assert (qb["pass_att"], qb["pass_cmp"], qb["pass_inc"], qb["pass_fd"]) == (1, 1, 0, 1)
+    assert (wr["rec_tgt"], wr["rec_fd"]) == (1, 1)
+
+
+def test_rush_attempt_and_first_down(sample):
+    rb = stats_for(lines(sample, 102), "RB1")
+    assert (rb["rush_att"], rb["rush_fd"]) == (1, 1)
+
+
+def test_zero_yard_carry_is_kept_as_attempt(sample):
+    out = lines(sample, 111)
     assert out.height == 1
-    assert stats_for(out, "QB1")["pass_int"] == 1
+    assert out["stats"][0]["rush_att"] == 1 and out["stats"][0]["rush_yd"] == 0
+
+
+def test_sack_is_not_a_pass_attempt(sample):
+    assert lines(sample, 112).height == 0
+
+
+def test_kneel_counts_as_rush_attempt(sample):
+    qb = stats_for(lines(sample, 113), "QB1")
+    assert (qb["rush_att"], qb["rush_yd"]) == (1, -1)
+
+
+def test_two_point_tries_are_not_attempts_or_targets(sample):
+    rb = stats_for(lines(sample, 103), "RB1")
+    assert rb["rush_att"] == 0
+    out = lines(sample, 107)
+    assert stats_for(out, "QB1")["pass_att"] == 0
+    assert stats_for(out, "WR1")["rec_tgt"] == 0
 
 
 def test_fumble_lost_credits_fumbler_not_rusher(sample):
