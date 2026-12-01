@@ -2,10 +2,10 @@
 name = "snap-pipeline"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["polars", "pyarrow", "nflreadpy"]
+dependencies = ["polars>=1.0,<3", "pyarrow>=17,<27", "nflreadpy>=0.1.5,<0.2", "psycopg[binary]>=3.2,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest>=8,<10"]
 
 [tool.setuptools]
 packages = ["snap_pipeline"]
