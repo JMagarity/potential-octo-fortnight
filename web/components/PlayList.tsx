@@ -1,5 +1,5 @@
 import type { PlayerReview } from "@/lib/review";
-import { formatPlayRow, formatPoints } from "@/lib/playSummary";
+import { formatPlayRow, formatPoints, scoringPlays } from "@/lib/playSummary";
 
 type Breakdown = NonNullable<PlayerReview["breakdown"]>;
 
@@ -9,7 +9,7 @@ export function PlayList({ breakdown }: { breakdown: Breakdown }) {
   const adj = Math.round(breakdown.adjustment * 10) / 10;
   return (
     <ol className="border-t border-chalk/15">
-      {breakdown.plays.map((p) => (
+      {scoringPlays(breakdown.plays).map((p) => (
         <li
           key={`${p.gameId}-${p.playId}`}
           className={`flex items-baseline justify-between gap-3 border-b border-chalk/15 py-3 pl-3 ${isTd(p.stats) ? "border-l-4 border-l-gold" : "border-l-4 border-l-transparent"}`}

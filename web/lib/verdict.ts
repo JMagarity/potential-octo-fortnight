@@ -15,9 +15,10 @@ export const VERDICT_THRESHOLDS = {
 type Breakdown = ReturnType<typeof breakdownPlayer>;
 type Play = Breakdown["plays"][number];
 
-export const isTouch = (p: Play): boolean => "rush_yd" in p.stats || "rec" in p.stats;
+/** A carry (rush_att, so 0-yard carries count) or a catch. Targets alone are not touches. */
+export const isTouch = (p: { stats: Record<string, number> }): boolean => (p.stats.rush_att ?? 0) > 0 || (p.stats.rec ?? 0) > 0;
 export const isTdPlay = (p: Play): boolean => Object.entries(p.stats).some(([k, v]) => k.endsWith("_td") && v > 0);
-const gainOf = (p: Play): number => Math.max(p.stats.rush_yd ?? 0, p.stats.rec_yd ?? 0);
+const gainOf = (p: Play): number => Math.max(p.stats.rush_yd ?? 0, p.stats.rec_yd ?? 0, p.stats.pass_yd ?? 0);
 
 export function verdictFor(b: Breakdown): Verdict | null {
   if (b.plays.length === 0) return null;

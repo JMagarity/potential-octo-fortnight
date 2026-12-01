@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPlayRow, formatPoints, playSummary } from "./playSummary";
+import { formatPlayRow, formatPoints, playSummary, scoringPlays } from "./playSummary";
 
 const base = { qtr: 3, description: "", yardline100: null as number | null };
 const play = (stats: Record<string, number>, over: Partial<typeof base> = {}, points = 0) => ({ ...base, ...over, stats, points });
@@ -31,6 +31,14 @@ describe("playSummary", () => {
     expect(playSummary(play({ pass_int: 1 }))).toBe("Interception");
     expect(playSummary(play({ pass_yd: 9 }))).toBe("9-yd pass");
   });
+  it("volume-only plays: 0-yard carry, incomplete target, incomplete pass", () => {
+    expect(playSummary(play({ rush_att: 1 }))).toBe("0-yd rush");
+    expect(playSummary(play({ rush_att: 1, rush_yd: 12, rush_fd: 1 }))).toBe("12-yd rush");
+    expect(playSummary(play({ rec_tgt: 1 }))).toBe("Incomplete target");
+    expect(playSummary(play({ pass_att: 1, pass_inc: 1 }))).toBe("Incomplete pass");
+    expect(playSummary(play({ pass_att: 1, pass_cmp: 1, pass_yd: 9, pass_fd: 1 }))).toBe("9-yd pass");
+    expect(playSummary(play({ rec_tgt: 1, rec: 1 }))).toBe("0-yd catch");
+  });
   it("two-point and fumble", () => {
     expect(playSummary(play({ rush_2pt: 1 }))).toBe("2-pt rush");
     expect(playSummary(play({ rush_yd: 3, fum_lost: 1 }))).toBe("3-yd rush, fumble lost");
@@ -51,5 +59,12 @@ describe("formatPlayRow", () => {
   });
   it("labels overtime", () => {
     expect(formatPlayRow(play({ rec: 1, rec_yd: 5 }, { qtr: 5 }, 1.5))).toBe("OT · 5-yd catch · +1.5");
+  });
+});
+
+describe("scoringPlays", () => {
+  it("drops plays worth 0 points (0-yard carries, incomplete targets) but keeps negatives", () => {
+    const plays = [play({ rush_att: 1 }, {}, 0), play({ rec: 1, rec_yd: 5 }, {}, 1.5), play({ pass_int: 1 }, {}, -2)];
+    expect(scoringPlays(plays).map((p) => p.points)).toEqual([1.5, -2]);
   });
 });

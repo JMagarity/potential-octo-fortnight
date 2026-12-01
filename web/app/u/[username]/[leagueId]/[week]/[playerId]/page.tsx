@@ -4,6 +4,7 @@ import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
+import { scoringPlays } from "@/lib/playSummary";
 import { EmptyState, LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
@@ -73,7 +74,7 @@ export default async function PlayerPage({
             ))}
           </dl>
           <h2 className="mb-2 mt-8 font-display text-2xl font-extrabold">Scoring plays</h2>
-          {player.breakdown.plays.length === 0 ? (
+          {scoringPlays(player.breakdown.plays).length === 0 ? (
             <p className="text-chalk-dim">No scoring plays this week.</p>
           ) : null}
           <PlayList breakdown={player.breakdown} />

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { breakdownPlayer, type StatLine } from "./scoring";
-import { verdictFor } from "./verdict";
+import { isTouch, verdictFor } from "./verdict";
 
-const settings = { rush_yd: 0.1, rec: 1, rec_yd: 0.1, rush_td: 6, rec_td: 6 };
+const settings = { rush_yd: 0.1, rec: 1, rec_yd: 0.1, rush_td: 6, rec_td: 6, pass_yd: 0.04, pass_td: 4 };
 
 let n = 0;
 function line(stats: Record<string, number>, over: Partial<StatLine> = {}): StatLine {
@@ -46,8 +46,28 @@ describe("verdictFor", () => {
   });
 
   test("Volume, no luck: 15 touches, no TDs", () => {
-    const lines = Array.from({ length: 15 }, () => line({ rush_yd: 4 }));
+    const lines = Array.from({ length: 15 }, () => line({ rush_att: 1, rush_yd: 4 }));
     expect(verdictFor(bd(lines))).toBe("Volume, no luck");
+  });
+
+  test("touches are carries (rush_att) or catches; 0-yard carries count, targets don't", () => {
+    expect(isTouch(line({ rush_att: 1 }))).toBe(true);
+    expect(isTouch(line({ rec: 1, rec_tgt: 1, rec_yd: 3 }))).toBe(true);
+    expect(isTouch(line({ rec_tgt: 1 }))).toBe(false);
+    expect(isTouch(line({ pass_att: 1, pass_cmp: 1, pass_yd: 10 }))).toBe(false);
+    const lines = [
+      ...Array.from({ length: 8 }, () => line({ rush_att: 1 })),
+      ...Array.from({ length: 7 }, () => line({ rush_att: 1, rush_yd: 3 })),
+    ];
+    expect(verdictFor(bd(lines))).toBe("Volume, no luck");
+  });
+
+  test("Big-play driven counts passing yards for QBs", () => {
+    const lines = [
+      line({ pass_att: 1, pass_cmp: 1, pass_yd: 70, pass_td: 1 }, { yardline100: 70 }),
+      ...Array.from({ length: 5 }, () => line({ pass_att: 1, pass_cmp: 1, pass_yd: 10 })),
+    ];
+    expect(verdictFor(bd(lines))).toBe("Big-play driven");
   });
 
   test("Efficient: EPA total >= 3", () => {

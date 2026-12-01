@@ -30,15 +30,22 @@ export function playSummary(p: SummaryPlay): string {
   else if (has(s, "rec_2pt")) parts.push("2-pt catch");
   else if (has(s, "pass_2pt")) parts.push("2-pt pass");
   else if (has(s, "pass_int")) parts.push("Interception");
-  else if ("rush_yd" in s) parts.push(`${s.rush_yd}-yd rush`);
+  else if ("rush_yd" in s || has(s, "rush_att")) parts.push(`${s.rush_yd ?? 0}-yd rush`);
   else if (has(s, "rec")) parts.push(`${s.rec_yd ?? 0}-yd catch`);
-  else if ("pass_yd" in s) parts.push(`${s.pass_yd}-yd pass`);
+  else if ("pass_yd" in s || has(s, "pass_cmp")) parts.push(`${s.pass_yd ?? 0}-yd pass`);
+  else if (has(s, "pass_inc") || has(s, "pass_att")) parts.push("Incomplete pass");
+  else if (has(s, "rec_tgt")) parts.push("Incomplete target");
 
   if (has(s, "fum_lost")) parts.push(parts.length ? "fumble lost" : "Fumble lost");
   if (parts.length) return parts.join(", ");
 
   const d = p.description.trim();
   return d.length > MAX_FALLBACK ? `${d.slice(0, MAX_FALLBACK - 1).trimEnd()}…` : d;
+}
+
+/** Plays that moved the score. 0-point plays (0-yard carries, incomplete targets) still count as touches elsewhere. */
+export function scoringPlays<T extends { points: number }>(plays: T[]): T[] {
+  return plays.filter((p) => p.points !== 0);
 }
 
 export function quarterLabel(qtr: number): string {
