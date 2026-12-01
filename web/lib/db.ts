@@ -62,3 +62,16 @@ export async function getSnapPct(season: number, week: number, gsisIds: string[]
   for (const r of rows) if (r.offense_pct != null) out.set(r.gsis_id, Number(r.offense_pct));
   return out;
 }
+
+/** Newest week with any game in games_loaded for the season, or null when none is loaded. */
+export async function latestLoadedWeek(season: number): Promise<number | null> {
+  const rows = await sql()`SELECT max(week) AS week FROM games_loaded WHERE season = ${season}`;
+  const w = rows[0]?.week;
+  return w == null ? null : Number(w);
+}
+
+/** Close the pool (tests and scripts). */
+export async function closeDb(): Promise<void> {
+  if (client) await client.end();
+  client = undefined;
+}

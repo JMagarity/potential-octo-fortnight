@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCurrentWeek, getLeagues, getUser, latestCompletedWeek, SleeperUnavailableError } from "@/lib/data";
+import { defaultWeek, getCurrentWeek, getLeagues, getUser, SleeperUnavailableError } from "@/lib/data";
 import { safeDecode } from "@/lib/params";
 import { EmptyState, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
@@ -10,12 +10,11 @@ export default async function LeaguesPage({ params }: { params: Promise<{ userna
     const user = await getUser(username);
     if (!user) return <UserNotFound />;
     const { season, week } = await getCurrentWeek();
-    const leagues = await getLeagues(user.userId, season);
-    const latest = latestCompletedWeek(week);
+    const [leagues, latest] = await Promise.all([getLeagues(user.userId, season), defaultWeek(season, week)]);
     return (
       <main className="pt-6">
         <h1 className="font-display text-5xl font-black leading-none">{user.displayName || username}</h1>
-        <p className="mt-2 text-chalk-dim">Pick a league. We&apos;ll open Week {latest}, the latest completed week.</p>
+        <p className="mt-2 text-chalk-dim">Pick a league. We&apos;ll open Week {latest}, the latest week with play-by-play loaded.</p>
         {leagues.length === 0 ? (
           <EmptyState title={`No ${season} leagues found`} body="This username has no NFL leagues on Sleeper this season." href="/" action="Try another username" />
         ) : (
