@@ -1,0 +1,921 @@
+{
+ "state": {
+  "season": 2026,
+  "week": 12
+ },
+ "users": {
+  "joey": {
+   "userId": "u1",
+   "displayName": "joey"
+  }
+ },
+ "down": [
+  "stormy"
+ ],
+ "leagues": {
+  "u1": [
+   {
+    "leagueId": "L1",
+    "name": "Sunday Scaries"
+   },
+   {
+    "leagueId": "L2",
+    "name": "Office League"
+   }
+  ]
+ },
+ "reviews": {
+  "L1": [
+   {
+    "sleeperId": "6904",
+    "name": "Jalen Hurts",
+    "position": "QB",
+    "isStarter": true,
+    "total": 9.9,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 1,
+       "qtr": 1,
+       "clock": "11:02",
+       "description": "J.Hurts pass short right to D.Goedert for 4 yards, TOUCHDOWN",
+       "yardline100": 4,
+       "epa": 1.9,
+       "yac": null,
+       "stats": {
+        "pass_yd": 4,
+        "pass_td": 1
+       },
+       "points": 4.16
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 2,
+       "qtr": 2,
+       "clock": "3:41",
+       "description": "J.Hurts pass deep middle to A.Brown for 40 yards",
+       "yardline100": 55,
+       "epa": 1.1,
+       "yac": null,
+       "stats": {
+        "pass_yd": 40
+       },
+       "points": 1.6
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 3,
+       "qtr": 3,
+       "clock": "8:15",
+       "description": "J.Hurts rushes up the middle for 1 yard, TOUCHDOWN",
+       "yardline100": 1,
+       "epa": 1.4,
+       "yac": null,
+       "stats": {
+        "rush_yd": 1,
+        "rush_td": 1
+       },
+       "points": 6.1
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 4,
+       "qtr": 4,
+       "clock": "2:20",
+       "description": "J.Hurts pass intercepted by T.Diggs",
+       "yardline100": 38,
+       "epa": -4.2,
+       "yac": null,
+       "stats": {
+        "pass_int": 1
+       },
+       "points": -2
+      }
+     ],
+     "bySource": {
+      "td": 10,
+      "yards": 1.86,
+      "receptions": 0,
+      "other": -2
+     },
+     "playSum": 9.86,
+     "adjustment": 0.04,
+     "total": 9.9
+    },
+    "advanced": {
+     "epaTotal": 0.2,
+     "snapPct": 100,
+     "touches": 1,
+     "redZoneTouches": 1
+    },
+    "verdict": "TD-dependent"
+   },
+   {
+    "sleeperId": "4866",
+    "name": "Saquon Barkley",
+    "position": "RB",
+    "isStarter": true,
+    "total": 15.1,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 5,
+       "qtr": 1,
+       "clock": "9:50",
+       "description": "S.Barkley left tackle for 8 yards",
+       "yardline100": 42,
+       "epa": 0.1,
+       "yac": null,
+       "stats": {
+        "rush_yd": 8
+       },
+       "points": 0.8
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 6,
+       "qtr": 2,
+       "clock": "13:12",
+       "description": "S.Barkley right end for 62 yards, TOUCHDOWN",
+       "yardline100": 62,
+       "epa": 5.6,
+       "yac": null,
+       "stats": {
+        "rush_yd": 62,
+        "rush_td": 1
+       },
+       "points": 12.2
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 7,
+       "qtr": 3,
+       "clock": "5:30",
+       "description": "S.Barkley up the middle for 5 yards",
+       "yardline100": 30,
+       "epa": -0.1,
+       "yac": null,
+       "stats": {
+        "rush_yd": 5
+       },
+       "points": 0.5
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 8,
+       "qtr": 4,
+       "clock": "6:05",
+       "description": "J.Hurts pass to S.Barkley for 6 yards",
+       "yardline100": 48,
+       "epa": 0.3,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 6
+       },
+       "points": 1.6
+      }
+     ],
+     "bySource": {
+      "td": 6,
+      "yards": 8.1,
+      "receptions": 1,
+      "other": 0
+     },
+     "playSum": 15.1,
+     "adjustment": 0,
+     "total": 15.1
+    },
+    "advanced": {
+     "epaTotal": 5.9,
+     "snapPct": 71.4,
+     "touches": 4,
+     "redZoneTouches": 0
+    },
+    "verdict": "Big-play driven"
+   },
+   {
+    "sleeperId": "4663",
+    "name": "A.J. Brown",
+    "position": "WR",
+    "isStarter": true,
+    "total": 18.8,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 9,
+       "qtr": 1,
+       "clock": "12:44",
+       "description": "J.Hurts pass short left to A.Brown for 12 yards",
+       "yardline100": 60,
+       "epa": 0.6,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 12
+       },
+       "points": 2.2
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 10,
+       "qtr": 2,
+       "clock": "3:41",
+       "description": "J.Hurts pass deep middle to A.Brown for 33 yards",
+       "yardline100": 55,
+       "epa": 1.1,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 33
+       },
+       "points": 4.3
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 11,
+       "qtr": 3,
+       "clock": "1:15",
+       "description": "J.Hurts pass short right to A.Brown for 8 yards",
+       "yardline100": 25,
+       "epa": 0.2,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 8
+       },
+       "points": 1.8
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 12,
+       "qtr": 4,
+       "clock": "10:30",
+       "description": "J.Hurts pass to A.Brown for 15 yards, TOUCHDOWN",
+       "yardline100": 15,
+       "epa": 2.1,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 15,
+        "rec_td": 1
+       },
+       "points": 8.5
+      }
+     ],
+     "bySource": {
+      "td": 6,
+      "yards": 6.8,
+      "receptions": 4,
+      "other": 0
+     },
+     "playSum": 16.8,
+     "adjustment": 2,
+     "total": 18.8
+    },
+    "advanced": {
+     "epaTotal": 4,
+     "snapPct": 88.2,
+     "touches": 4,
+     "redZoneTouches": 1
+    },
+    "verdict": "Efficient"
+   },
+   {
+    "sleeperId": "5859",
+    "name": "DK Metcalf",
+    "position": "WR",
+    "isStarter": true,
+    "total": 7.4,
+    "status": "processing",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "5846",
+    "name": "Dallas Goedert",
+    "position": "TE",
+    "isStarter": true,
+    "total": 4.2,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 13,
+       "qtr": 2,
+       "clock": "7:12",
+       "description": "J.Hurts pass short to D.Goedert for 7 yards",
+       "yardline100": 36,
+       "epa": 0.2,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 7
+       },
+       "points": 1.7
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 14,
+       "qtr": 3,
+       "clock": "2:02",
+       "description": "J.Hurts pass short to D.Goedert for 15 yards",
+       "yardline100": 44,
+       "epa": 0.7,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 15
+       },
+       "points": 2.5
+      }
+     ],
+     "bySource": {
+      "td": 0,
+      "yards": 2.2,
+      "receptions": 2,
+      "other": 0
+     },
+     "playSum": 4.2,
+     "adjustment": 0,
+     "total": 4.2
+    },
+    "advanced": {
+     "epaTotal": 0.9,
+     "snapPct": 79,
+     "touches": 2,
+     "redZoneTouches": 0
+    },
+    "verdict": "Quiet day"
+   },
+   {
+    "sleeperId": "PHI",
+    "name": "PHI",
+    "position": "DEF",
+    "isStarter": true,
+    "total": 6,
+    "status": "no_breakdown",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "4017",
+    "name": "Jake Elliott",
+    "position": "K",
+    "isStarter": true,
+    "total": 8,
+    "status": "no_breakdown",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "6797",
+    "name": "Jahan Dotson",
+    "position": "WR",
+    "isStarter": false,
+    "total": 5,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 15,
+       "qtr": 1,
+       "clock": "4:44",
+       "description": "J.Hurts pass to J.Dotson for 20 yards",
+       "yardline100": 50,
+       "epa": 0.8,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 20
+       },
+       "points": 3
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 16,
+       "qtr": 3,
+       "clock": "9:09",
+       "description": "J.Hurts pass to J.Dotson for 10 yards",
+       "yardline100": 33,
+       "epa": 0.3,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 10
+       },
+       "points": 2
+      }
+     ],
+     "bySource": {
+      "td": 0,
+      "yards": 3,
+      "receptions": 2,
+      "other": 0
+     },
+     "playSum": 5,
+     "adjustment": 0,
+     "total": 5
+    },
+    "advanced": {
+     "epaTotal": 1.1,
+     "snapPct": 41,
+     "touches": 2,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "7000",
+    "name": "Will Shipley",
+    "position": "RB",
+    "isStarter": false,
+    "total": 0,
+    "status": "ok",
+    "breakdown": {
+     "plays": [],
+     "bySource": {
+      "td": 0,
+      "yards": 0,
+      "receptions": 0,
+      "other": 0
+     },
+     "playSum": 0,
+     "adjustment": 0,
+     "total": 0
+    },
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": 3,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   }
+  ],
+  "L2": [
+   {
+    "sleeperId": "6904",
+    "name": "Jalen Hurts",
+    "position": "QB",
+    "isStarter": true,
+    "total": 9.9,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 1,
+       "qtr": 1,
+       "clock": "11:02",
+       "description": "J.Hurts pass short right to D.Goedert for 4 yards, TOUCHDOWN",
+       "yardline100": 4,
+       "epa": 1.9,
+       "yac": null,
+       "stats": {
+        "pass_yd": 4,
+        "pass_td": 1
+       },
+       "points": 4.16
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 2,
+       "qtr": 2,
+       "clock": "3:41",
+       "description": "J.Hurts pass deep middle to A.Brown for 40 yards",
+       "yardline100": 55,
+       "epa": 1.1,
+       "yac": null,
+       "stats": {
+        "pass_yd": 40
+       },
+       "points": 1.6
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 3,
+       "qtr": 3,
+       "clock": "8:15",
+       "description": "J.Hurts rushes up the middle for 1 yard, TOUCHDOWN",
+       "yardline100": 1,
+       "epa": 1.4,
+       "yac": null,
+       "stats": {
+        "rush_yd": 1,
+        "rush_td": 1
+       },
+       "points": 6.1
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 4,
+       "qtr": 4,
+       "clock": "2:20",
+       "description": "J.Hurts pass intercepted by T.Diggs",
+       "yardline100": 38,
+       "epa": -4.2,
+       "yac": null,
+       "stats": {
+        "pass_int": 1
+       },
+       "points": -2
+      }
+     ],
+     "bySource": {
+      "td": 10,
+      "yards": 1.86,
+      "receptions": 0,
+      "other": -2
+     },
+     "playSum": 9.86,
+     "adjustment": 0.04,
+     "total": 9.9
+    },
+    "advanced": {
+     "epaTotal": 0.2,
+     "snapPct": 100,
+     "touches": 1,
+     "redZoneTouches": 1
+    },
+    "verdict": "TD-dependent"
+   },
+   {
+    "sleeperId": "4866",
+    "name": "Saquon Barkley",
+    "position": "RB",
+    "isStarter": true,
+    "total": 15.1,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 5,
+       "qtr": 1,
+       "clock": "9:50",
+       "description": "S.Barkley left tackle for 8 yards",
+       "yardline100": 42,
+       "epa": 0.1,
+       "yac": null,
+       "stats": {
+        "rush_yd": 8
+       },
+       "points": 0.8
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 6,
+       "qtr": 2,
+       "clock": "13:12",
+       "description": "S.Barkley right end for 62 yards, TOUCHDOWN",
+       "yardline100": 62,
+       "epa": 5.6,
+       "yac": null,
+       "stats": {
+        "rush_yd": 62,
+        "rush_td": 1
+       },
+       "points": 12.2
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 7,
+       "qtr": 3,
+       "clock": "5:30",
+       "description": "S.Barkley up the middle for 5 yards",
+       "yardline100": 30,
+       "epa": -0.1,
+       "yac": null,
+       "stats": {
+        "rush_yd": 5
+       },
+       "points": 0.5
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 8,
+       "qtr": 4,
+       "clock": "6:05",
+       "description": "J.Hurts pass to S.Barkley for 6 yards",
+       "yardline100": 48,
+       "epa": 0.3,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 6
+       },
+       "points": 1.6
+      }
+     ],
+     "bySource": {
+      "td": 6,
+      "yards": 8.1,
+      "receptions": 1,
+      "other": 0
+     },
+     "playSum": 15.1,
+     "adjustment": 0,
+     "total": 15.1
+    },
+    "advanced": {
+     "epaTotal": 5.9,
+     "snapPct": 71.4,
+     "touches": 4,
+     "redZoneTouches": 0
+    },
+    "verdict": "Big-play driven"
+   },
+   {
+    "sleeperId": "4663",
+    "name": "A.J. Brown",
+    "position": "WR",
+    "isStarter": true,
+    "total": 18.8,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 9,
+       "qtr": 1,
+       "clock": "12:44",
+       "description": "J.Hurts pass short left to A.Brown for 12 yards",
+       "yardline100": 60,
+       "epa": 0.6,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 12
+       },
+       "points": 2.2
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 10,
+       "qtr": 2,
+       "clock": "3:41",
+       "description": "J.Hurts pass deep middle to A.Brown for 33 yards",
+       "yardline100": 55,
+       "epa": 1.1,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 33
+       },
+       "points": 4.3
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 11,
+       "qtr": 3,
+       "clock": "1:15",
+       "description": "J.Hurts pass short right to A.Brown for 8 yards",
+       "yardline100": 25,
+       "epa": 0.2,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 8
+       },
+       "points": 1.8
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 12,
+       "qtr": 4,
+       "clock": "10:30",
+       "description": "J.Hurts pass to A.Brown for 15 yards, TOUCHDOWN",
+       "yardline100": 15,
+       "epa": 2.1,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 15,
+        "rec_td": 1
+       },
+       "points": 8.5
+      }
+     ],
+     "bySource": {
+      "td": 6,
+      "yards": 6.8,
+      "receptions": 4,
+      "other": 0
+     },
+     "playSum": 16.8,
+     "adjustment": 2,
+     "total": 18.8
+    },
+    "advanced": {
+     "epaTotal": 4,
+     "snapPct": 88.2,
+     "touches": 4,
+     "redZoneTouches": 1
+    },
+    "verdict": "Efficient"
+   },
+   {
+    "sleeperId": "5859",
+    "name": "DK Metcalf",
+    "position": "WR",
+    "isStarter": true,
+    "total": 7.4,
+    "status": "processing",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "5846",
+    "name": "Dallas Goedert",
+    "position": "TE",
+    "isStarter": true,
+    "total": 4.2,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 13,
+       "qtr": 2,
+       "clock": "7:12",
+       "description": "J.Hurts pass short to D.Goedert for 7 yards",
+       "yardline100": 36,
+       "epa": 0.2,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 7
+       },
+       "points": 1.7
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 14,
+       "qtr": 3,
+       "clock": "2:02",
+       "description": "J.Hurts pass short to D.Goedert for 15 yards",
+       "yardline100": 44,
+       "epa": 0.7,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 15
+       },
+       "points": 2.5
+      }
+     ],
+     "bySource": {
+      "td": 0,
+      "yards": 2.2,
+      "receptions": 2,
+      "other": 0
+     },
+     "playSum": 4.2,
+     "adjustment": 0,
+     "total": 4.2
+    },
+    "advanced": {
+     "epaTotal": 0.9,
+     "snapPct": 79,
+     "touches": 2,
+     "redZoneTouches": 0
+    },
+    "verdict": "Quiet day"
+   },
+   {
+    "sleeperId": "PHI",
+    "name": "PHI",
+    "position": "DEF",
+    "isStarter": true,
+    "total": 6,
+    "status": "no_breakdown",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "4017",
+    "name": "Jake Elliott",
+    "position": "K",
+    "isStarter": true,
+    "total": 8,
+    "status": "no_breakdown",
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": null,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "6797",
+    "name": "Jahan Dotson",
+    "position": "WR",
+    "isStarter": false,
+    "total": 5,
+    "status": "ok",
+    "breakdown": {
+     "plays": [
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 15,
+       "qtr": 1,
+       "clock": "4:44",
+       "description": "J.Hurts pass to J.Dotson for 20 yards",
+       "yardline100": 50,
+       "epa": 0.8,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 20
+       },
+       "points": 3
+      },
+      {
+       "gameId": "2026_12_PHI_DAL",
+       "playId": 16,
+       "qtr": 3,
+       "clock": "9:09",
+       "description": "J.Hurts pass to J.Dotson for 10 yards",
+       "yardline100": 33,
+       "epa": 0.3,
+       "yac": null,
+       "stats": {
+        "rec": 1,
+        "rec_yd": 10
+       },
+       "points": 2
+      }
+     ],
+     "bySource": {
+      "td": 0,
+      "yards": 3,
+      "receptions": 2,
+      "other": 0
+     },
+     "playSum": 5,
+     "adjustment": 0,
+     "total": 5
+    },
+    "advanced": {
+     "epaTotal": 1.1,
+     "snapPct": 41,
+     "touches": 2,
+     "redZoneTouches": 0
+    }
+   },
+   {
+    "sleeperId": "7000",
+    "name": "Will Shipley",
+    "position": "RB",
+    "isStarter": false,
+    "total": 0,
+    "status": "ok",
+    "breakdown": {
+     "plays": [],
+     "bySource": {
+      "td": 0,
+      "yards": 0,
+      "receptions": 0,
+      "other": 0
+     },
+     "playSum": 0,
+     "adjustment": 0,
+     "total": 0
+    },
+    "advanced": {
+     "epaTotal": null,
+     "snapPct": 3,
+     "touches": 0,
+     "redZoneTouches": 0
+    }
+   }
+  ]
+ }
+}

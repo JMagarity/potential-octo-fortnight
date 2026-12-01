@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { buildTeamReview, SleeperUnavailableError } from "@/lib/data";
+import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
+import { SourceBar } from "@/components/SourceBar";
+import { PlayList } from "@/components/PlayList";
+import { EmptyState, SleeperDown, UserNotFound } from "@/components/EmptyState";
+
+const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
+
+export default async function PlayerPage({
+  params,
+}: {
+  params: Promise<{ username: string; leagueId: string; week: string; playerId: string }>;
+}) {
+  const p = await params;
+  const username = decodeURIComponent(p.username);
+  const week = Number(p.week);
+  const back = `/u/${encodeURIComponent(username)}/${p.leagueId}/${p.week}`;
+
+  let result;
+  try {
+    result = await buildTeamReview(username, p.leagueId, week);
+  } catch (err) {
+    if (err instanceof SleeperUnavailableError) return <SleeperDown />;
+    throw err;
+  }
+  if (result.kind === "sleeper_down") return <SleeperDown />;
+  if (result.kind === "user_not_found") return <UserNotFound />;
+
+  const player = result.team.find((x) => x.sleeperId === decodeURIComponent(p.playerId));
+  if (!player) return <EmptyState title="That player isn't on this roster" href={back} action={`Back to Week ${week}`} />;
+
+  const a = player.advanced;
+  const stats = [
+    { label: "EPA", value: signed1(a.epaTotal) },
+    { label: "Snap share", value: a.snapPct == null ? "—" : `${Math.round(a.snapPct)}%` },
+    { label: "Touches", value: String(a.touches) },
+    { label: "Red-zone touches", value: String(a.redZoneTouches) },
+  ];
+
+  return (
+    <main className="pt-2">
+      <Link href={back} className="inline-block py-2 text-chalk-dim">
+        Week {week}
+      </Link>
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-5xl font-black leading-none">{player.name}</h1>
+          <p className="mt-2 text-chalk-dim">{player.position} · {player.isStarter ? "Started" : "Bench"}</p>
+          {player.verdict && (
+            <div className="mt-3">
+              <VerdictChip verdict={player.verdict} />
+            </div>
+          )}
+        </div>
+        <p className="num font-display text-7xl font-black leading-none">{player.total.toFixed(1)}</p>
+      </div>
+
+      {player.status === "ok" && player.breakdown ? (
+        <>
+          <div className="mt-6">
+            <SourceBar bySource={player.breakdown.bySource} total={player.total} />
+          </div>
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-chalk/15">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-turf px-3 py-3">
+                <dt className="text-sm text-chalk-dim">{s.label}</dt>
+                <dd className="num font-display text-3xl font-extrabold">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h2 className="mb-2 mt-8 font-display text-2xl font-extrabold">Scoring plays</h2>
+          {player.breakdown.plays.length === 0 ? (
+            <p className="text-chalk-dim">No scoring plays this week.</p>
+          ) : null}
+          <PlayList breakdown={player.breakdown} />
+        </>
+      ) : (
+        <div className="mt-8">
+          <BreakdownNote status={player.status} />
+        </div>
+      )}
+    </main>
+  );
+}
