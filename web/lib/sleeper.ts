@@ -49,9 +49,10 @@ export async function getLeagues(userId: string, season: number): Promise<{ leag
   return body.filter(isObj).map(l => ({ leagueId: String(l.league_id), name: String(l.name ?? "") }));
 }
 
-export async function getLeague(leagueId: string): Promise<{ name: string; scoringSettings: Record<string, number> }> {
+export async function getLeague(leagueId: string): Promise<{ name: string; scoringSettings: Record<string, number> } | null> {
   const path = `/league/${encodeURIComponent(leagueId)}`;
   const body = await get(path, SLOW);
+  if (body === null || body === undefined) return null;
   if (!isObj(body)) bad(path);
   const scoring = isObj(body.scoring_settings) ? (body.scoring_settings as Record<string, number>) : {};
   return { name: String(body.name ?? ""), scoringSettings: scoring };

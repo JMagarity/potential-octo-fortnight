@@ -60,6 +60,20 @@ test("unknown username shows a clear message", async ({ page }) => {
   await expect(page.getByText("We couldn't find that Sleeper user")).toBeVisible();
 });
 
+test("unknown league shows a league-specific message", async ({ page }) => {
+  await page.goto("/u/joey/typo/11");
+  await expect(page.getByText("We couldn't find that league for this user.")).toBeVisible();
+  await page.goto("/u/joey/typo/11/4663");
+  await expect(page.getByText("We couldn't find that league for this user.")).toBeVisible();
+});
+
+test("bad week or malformed escapes do not crash", async ({ page }) => {
+  const bad = await page.goto("/u/joey/L1/abc/4663");
+  expect(bad?.status()).toBe(404);
+  const malformed = await page.goto("/u/%E0%A4%A");
+  expect(malformed?.status()).toBeLessThan(500);
+});
+
 test("Sleeper down shows a retry message", async ({ page }) => {
   await page.goto("/u/stormy");
   await expect(page.getByText("Sleeper isn't responding — try again in a minute")).toBeVisible();

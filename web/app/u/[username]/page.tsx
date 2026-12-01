@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getCurrentWeek, getLeagues, getUser, latestCompletedWeek, SleeperUnavailableError } from "@/lib/data";
+import { safeDecode } from "@/lib/params";
 import { EmptyState, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 export default async function LeaguesPage({ params }: { params: Promise<{ username: string }> }) {
   const { username: raw } = await params;
-  const username = decodeURIComponent(raw);
+  const username = safeDecode(raw);
   try {
     const user = await getUser(username);
     if (!user) return <UserNotFound />;

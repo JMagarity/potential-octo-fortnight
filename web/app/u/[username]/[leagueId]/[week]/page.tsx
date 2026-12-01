@@ -1,14 +1,13 @@
-import { notFound } from "next/navigation";
 import { buildTeamReview, getCurrentWeek, SleeperUnavailableError } from "@/lib/data";
 import { PlayerRow } from "@/components/PlayerRow";
-import { SleeperDown, UserNotFound } from "@/components/EmptyState";
+import { LeagueNotFound, SleeperDown, UserNotFound } from "@/components/EmptyState";
+import { parseWeek, safeDecode } from "@/lib/params";
 import { WeekPicker } from "@/components/WeekPicker";
 
 export default async function TeamPage({ params }: { params: Promise<{ username: string; leagueId: string; week: string }> }) {
   const p = await params;
-  const username = decodeURIComponent(p.username);
-  const week = Number(p.week);
-  if (!Number.isInteger(week) || week < 1 || week > 25) notFound();
+  const username = safeDecode(p.username);
+  const week = parseWeek(p.week);
 
   let result, current;
   try {
@@ -19,6 +18,7 @@ export default async function TeamPage({ params }: { params: Promise<{ username:
   }
   if (result.kind === "sleeper_down") return <SleeperDown />;
   if (result.kind === "user_not_found") return <UserNotFound />;
+  if (result.kind === "league_not_found") return <LeagueNotFound href={`/u/${encodeURIComponent(username)}`} />;
 
   const base = `/u/${encodeURIComponent(username)}/${p.leagueId}`;
   const starters = result.team.filter((x) => x.isStarter);

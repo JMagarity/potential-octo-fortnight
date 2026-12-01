@@ -15,7 +15,7 @@ export type PlayerReview = {
   advanced: { epaTotal: number | null; snapPct: number | null; touches: number; redZoneTouches: number };
 };
 
-export type TeamReview = { kind: "ok"; team: PlayerReview[] } | { kind: "user_not_found" } | { kind: "sleeper_down" };
+export type TeamReview = { kind: "ok"; team: PlayerReview[] } | { kind: "user_not_found" } | { kind: "league_not_found" } | { kind: "sleeper_down" };
 
 const RED_ZONE = 20;
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -39,7 +39,7 @@ async function assemble(username: string, leagueId: string, week: number): Promi
     sleeper.getLeague(leagueId),
     sleeper.getUserRoster(leagueId, user.userId),
   ]);
-  if (!roster) return { kind: "user_not_found" };
+  if (!league || !roster) return { kind: "league_not_found" };
   const points = await sleeper.getMatchupPoints(leagueId, week, roster.rosterId);
 
   const starters = new Set(roster.starters);

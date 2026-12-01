@@ -62,6 +62,11 @@ describe("sleeper client", () => {
     expect(await getLeague("L1")).toEqual({ name: "Main", scoringSettings: { rec: 1 } });
   });
 
+  test("league with null body (unknown id) returns null", async () => {
+    mockFetch([{ body: null }]);
+    expect(await getLeague("typo")).toBeNull();
+  });
+
   test("5xx throws SleeperUnavailableError", async () => {
     mockFetch([{ status: 503 }]);
     await expect(getLeague("L1")).rejects.toBeInstanceOf(SleeperUnavailableError);

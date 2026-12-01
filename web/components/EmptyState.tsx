@@ -21,6 +21,12 @@ export function UserNotFound() {
   return <EmptyState title={USER_NOT_FOUND} body="Check the spelling of your username — it's the one in your Sleeper profile." href="/" action="Try another username" />;
 }
 
+export const LEAGUE_NOT_FOUND = "We couldn't find that league for this user.";
+
+export function LeagueNotFound({ href }: { href: string }) {
+  return <EmptyState title={LEAGUE_NOT_FOUND} body="The league ID may be mistyped, or this username isn't in that league." href={href} action="Pick a league" />;
+}
+
 export function SleeperDown() {
   return <EmptyState title={SLEEPER_DOWN} body="Sleeper's servers didn't answer. Your data is fine; reload in a moment." />;
 }

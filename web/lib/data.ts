@@ -4,7 +4,8 @@
 import * as review from "@/lib/review";
 import * as sleeper from "@/lib/sleeper";
 
-const fixtures = process.env.SNAP_FIXTURES === "1";
+// NODE_ENV is inlined at build time, so the fixture import is dropped from production bundles.
+const fixtures = process.env.NODE_ENV !== "production" && process.env.SNAP_FIXTURES === "1";
 const fx = () => import("@/e2e/fixtures/adapter");
 
 export const getUser: typeof sleeper.getUser = (u) => (fixtures ? fx().then((m) => m.getUser(u)) : sleeper.getUser(u));

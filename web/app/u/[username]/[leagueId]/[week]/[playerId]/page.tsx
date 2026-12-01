@@ -3,7 +3,8 @@ import { buildTeamReview, SleeperUnavailableError } from "@/lib/data";
 import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
-import { EmptyState, SleeperDown, UserNotFound } from "@/components/EmptyState";
+import { parseWeek, safeDecode } from "@/lib/params";
+import { EmptyState, LeagueNotFound, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
 
@@ -13,8 +14,8 @@ export default async function PlayerPage({
   params: Promise<{ username: string; leagueId: string; week: string; playerId: string }>;
 }) {
   const p = await params;
-  const username = decodeURIComponent(p.username);
-  const week = Number(p.week);
+  const username = safeDecode(p.username);
+  const week = parseWeek(p.week);
   const back = `/u/${encodeURIComponent(username)}/${p.leagueId}/${p.week}`;
 
   let result;
@@ -26,8 +27,9 @@ export default async function PlayerPage({
   }
   if (result.kind === "sleeper_down") return <SleeperDown />;
   if (result.kind === "user_not_found") return <UserNotFound />;
+  if (result.kind === "league_not_found") return <LeagueNotFound href={`/u/${encodeURIComponent(username)}`} />;
 
-  const player = result.team.find((x) => x.sleeperId === decodeURIComponent(p.playerId));
+  const player = result.team.find((x) => x.sleeperId === safeDecode(p.playerId));
   if (!player) return <EmptyState title="That player isn't on this roster" href={back} action={`Back to Week ${week}`} />;
 
   const a = player.advanced;

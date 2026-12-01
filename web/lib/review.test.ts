@@ -98,9 +98,14 @@ describe("buildTeamReview", () => {
     expect(await buildTeamReview("nobody", "L1", 12)).toEqual({ kind: "user_not_found" });
   });
 
-  test("no roster in league -> user_not_found", async () => {
+  test("unknown league (null) -> league_not_found", async () => {
+    m(sleeper.getLeague).mockResolvedValue(null);
+    expect(await buildTeamReview("joey", "typo", 12)).toEqual({ kind: "league_not_found" });
+  });
+
+  test("no roster in league -> league_not_found", async () => {
     m(sleeper.getUserRoster).mockResolvedValue(null);
-    expect(await buildTeamReview("joey", "L1", 12)).toEqual({ kind: "user_not_found" });
+    expect(await buildTeamReview("joey", "L1", 12)).toEqual({ kind: "league_not_found" });
   });
 
   test("SleeperUnavailableError -> sleeper_down", async () => {
