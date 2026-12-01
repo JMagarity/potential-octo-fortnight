@@ -4,7 +4,7 @@ import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
-import { EmptyState, LeagueNotFound, SleeperDown, UserNotFound } from "@/components/EmptyState";
+import { EmptyState, LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 
 const signed1 = (n: number | null, suffix = "") => (n == null ? "—" : `${n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}${suffix}`);
 
@@ -28,6 +28,7 @@ export default async function PlayerPage({
   if (result.kind === "sleeper_down") return <SleeperDown />;
   if (result.kind === "user_not_found") return <UserNotFound />;
   if (result.kind === "league_not_found") return <LeagueNotFound href={`/u/${encodeURIComponent(username)}`} />;
+  if (result.kind === "no_matchup") return <NoMatchup href={`/u/${encodeURIComponent(username)}`} week={week} />;
 
   const player = result.team.find((x) => x.sleeperId === safeDecode(p.playerId));
   if (!player) return <EmptyState title="That player isn't on this roster" href={back} action={`Back to Week ${week}`} />;

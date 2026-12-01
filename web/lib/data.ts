@@ -18,7 +18,7 @@ export const getLeagues: typeof sleeper.getLeagues = (id, s) =>
 export const getCurrentWeek: typeof sleeper.getCurrentWeek = () =>
   fixtures ? fx().then((m) => m.getCurrentWeek()) : sleeper.getCurrentWeek();
 export const buildTeamReview: typeof review.buildTeamReview = (u, l, w) =>
-  fixtures ? fx().then((m) => m.buildTeamReview(u, l)) : review.buildTeamReview(u, l, w);
+  fixtures ? fx().then((m) => m.buildTeamReview(u, l, w)) : review.buildTeamReview(u, l, w);
 export { SleeperUnavailableError } from "@/lib/sleeper";
 
 /** Sleeper's `week` is the in-progress week; default to the last finished one. */

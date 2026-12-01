@@ -58,10 +58,8 @@ export async function getLeague(leagueId: string): Promise<{ name: string; scori
   return { name: String(body.name ?? ""), scoringSettings: scoring };
 }
 
-export async function getUserRoster(
-  leagueId: string,
-  userId: string,
-): Promise<{ rosterId: number; starters: string[]; players: string[] } | null> {
+/** The user's roster_id in the league (owner or co-owner), or null. Lineups come from getMatchup. */
+export async function getUserRosterId(leagueId: string, userId: string): Promise<number | null> {
   const path = `/league/${encodeURIComponent(leagueId)}/rosters`;
   const body = await get(path, FAST);
   if (body === null) return null;
@@ -70,18 +68,36 @@ export async function getUserRoster(
     const co = Array.isArray(r.co_owners) ? r.co_owners : [];
     return String(r.owner_id) === userId || co.some(c => String(c) === userId);
   });
-  if (!mine) return null;
-  const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
-  return { rosterId: Number(mine.roster_id), starters: strs(mine.starters), players: strs(mine.players) };
+  return mine ? Number(mine.roster_id) : null;
 }
 
-export async function getMatchupPoints(leagueId: string, week: number, rosterId: number): Promise<Record<string, number>> {
+export type Matchup = {
+  /** That week's lineup in slot order; "0" marks an empty slot. */
+  starters: string[];
+  /** Everyone on the roster that week. */
+  players: string[];
+  /** Sleeper's official points per player that week. */
+  playersPoints: Record<string, number>;
+  /** Sleeper's official team score (commissioner custom_points when set). */
+  points: number;
+};
+
+/** That week's matchup entry for the roster, or null when the roster has none (or no players). */
+export async function getMatchup(leagueId: string, week: number, rosterId: number): Promise<Matchup | null> {
   const path = `/league/${encodeURIComponent(leagueId)}/matchups/${week}`;
   const body = await get(path, FAST);
-  if (body === null) return {};
+  if (body === null) return null;
   if (!Array.isArray(body)) bad(path);
   const mine = body.filter(isObj).find(m => Number(m.roster_id) === rosterId);
-  return mine && isObj(mine.players_points) ? { ...(mine.players_points as Record<string, number>) } : {};
+  if (!mine || !Array.isArray(mine.players) || mine.players.length === 0) return null;
+  const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+  const points = typeof mine.custom_points === "number" ? mine.custom_points : Number(mine.points ?? 0);
+  return {
+    starters: strs(mine.starters),
+    players: strs(mine.players),
+    playersPoints: isObj(mine.players_points) ? { ...(mine.players_points as Record<string, number>) } : {},
+    points: Number.isFinite(points) ? points : 0,
+  };
 }
 
 export async function getCurrentWeek(): Promise<{ season: number; week: number }> {

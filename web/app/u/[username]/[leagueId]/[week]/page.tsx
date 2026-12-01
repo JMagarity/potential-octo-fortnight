@@ -1,6 +1,6 @@
 import { buildTeamReview, getCurrentWeek, SleeperUnavailableError } from "@/lib/data";
 import { PlayerRow } from "@/components/PlayerRow";
-import { LeagueNotFound, SleeperDown, UserNotFound } from "@/components/EmptyState";
+import { LeagueNotFound, NoMatchup, SleeperDown, UserNotFound } from "@/components/EmptyState";
 import { parseWeek, safeDecode } from "@/lib/params";
 import { WeekPicker } from "@/components/WeekPicker";
 
@@ -21,9 +21,20 @@ export default async function TeamPage({ params }: { params: Promise<{ username:
   if (result.kind === "league_not_found") return <LeagueNotFound href={`/u/${encodeURIComponent(username)}`} />;
 
   const base = `/u/${encodeURIComponent(username)}/${p.leagueId}`;
+  if (result.kind === "no_matchup") {
+    return (
+      <main className="pt-4">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="font-display text-6xl font-black leading-none">Week {week}</h1>
+          <WeekPicker base={base} current={Math.max(current.week, week)} selected={week} />
+        </div>
+        <NoMatchup href={`/u/${encodeURIComponent(username)}`} week={week} />
+      </main>
+    );
+  }
   const starters = result.team.filter((x) => x.isStarter);
   const bench = result.team.filter((x) => !x.isStarter);
-  const total = starters.reduce((s, x) => s + x.total, 0);
+  const total = result.teamPoints; // Sleeper's official team score for that week
 
   return (
     <main className="pt-4">

@@ -27,6 +27,12 @@ export function LeagueNotFound({ href }: { href: string }) {
   return <EmptyState title={LEAGUE_NOT_FOUND} body="The league ID may be mistyped, or this username isn't in that league." href={href} action="Pick a league" />;
 }
 
+export const NO_MATCHUP = "No matchup for this week.";
+
+export function NoMatchup({ href, week }: { href: string; week: number }) {
+  return <EmptyState title={NO_MATCHUP} body={`Sleeper has no Week ${week} matchup for this team.`} href={href} action="Pick another week" />;
+}
+
 export function SleeperDown() {
   return <EmptyState title={SLEEPER_DOWN} body="Sleeper's servers didn't answer. Your data is fine; reload in a moment." />;
 }

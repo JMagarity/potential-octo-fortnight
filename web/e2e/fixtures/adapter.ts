@@ -1,22 +1,29 @@
 // Test-only data source. Selected by lib/data.ts when SNAP_FIXTURES=1.
-import { SleeperUnavailableError } from "@/lib/sleeper";
-import type { TeamReview } from "@/lib/review";
+// data.json holds raw Sleeper responses and database rows; the real lib/review.ts
+// assembles the team review from them, so Playwright exercises the production logic.
+import { SleeperUnavailableError, type Matchup } from "@/lib/sleeper";
+import { buildTeamReview as realBuildTeamReview, type ReviewDeps, type TeamReview } from "@/lib/review";
+import type { StatLine } from "@/lib/scoring";
 import data from "./data.json";
+
+type PlayerMeta = { gsisId: string | null; name: string; position: string };
 
 const d = data as unknown as {
   state: { season: number; week: number };
+  loadedWeek: Record<string, number>;
   users: Record<string, { userId: string; displayName: string }>;
   down: string[];
   leagues: Record<string, { leagueId: string; name: string }[]>;
-  reviews: Record<string, TeamReview extends { team: infer T } ? T : never>;
+  league: Record<string, { name: string; scoringSettings: Record<string, number> }>;
+  rosters: Record<string, Record<string, number>>;
+  matchups: Record<string, Record<string, Matchup>>;
+  players: Record<string, PlayerMeta>;
+  statLines: Record<string, Record<string, StatLine[]>>;
+  snaps: Record<string, Record<string, number>>;
 };
 
-function guard(username: string) {
-  if (d.down.includes(username.toLowerCase())) throw new SleeperUnavailableError("fixture: down");
-}
-
 export async function getUser(username: string) {
-  guard(username);
+  if (d.down.includes(username.toLowerCase())) throw new SleeperUnavailableError("fixture: down");
   return d.users[username.toLowerCase()] ?? null;
 }
 export async function getLeagues(userId: string) {
@@ -25,10 +32,31 @@ export async function getLeagues(userId: string) {
 export async function getCurrentWeek() {
   return d.state;
 }
-export async function buildTeamReview(username: string, leagueId: string): Promise<TeamReview> {
-  if (d.down.includes(username.toLowerCase())) return { kind: "sleeper_down" };
-  if (!d.users[username.toLowerCase()]) return { kind: "user_not_found" };
-  const team = d.reviews[leagueId];
-  if (!team) return { kind: "league_not_found" };
-  return { kind: "ok", team };
+export async function latestLoadedWeek(season: number): Promise<number | null> {
+  return d.loadedWeek[String(season)] ?? null;
+}
+
+const deps: ReviewDeps = {
+  sleeper: {
+    getUser,
+    getCurrentWeek,
+    getLeague: async (leagueId) => d.league[leagueId] ?? null,
+    getUserRosterId: async (leagueId, userId) => d.rosters[leagueId]?.[userId] ?? null,
+    getMatchup: async (leagueId, week) => d.matchups[leagueId]?.[String(week)] ?? null,
+  },
+  db: {
+    getPlayerIds: async (ids) => new Map(ids.filter((id) => d.players[id]).map((id) => [id, d.players[id]])),
+    getStatLines: async (_season, week, gsisIds) => {
+      const byId = d.statLines[String(week)] ?? {};
+      return new Map(gsisIds.filter((g) => byId[g]).map((g) => [g, byId[g]]));
+    },
+    getSnapPct: async (_season, week, gsisIds) => {
+      const byId = d.snaps[String(week)] ?? {};
+      return new Map(gsisIds.filter((g) => byId[g] != null).map((g) => [g, byId[g]]));
+    },
+  },
+};
+
+export function buildTeamReview(username: string, leagueId: string, week: number): Promise<TeamReview> {
+  return realBuildTeamReview(username, leagueId, week, deps);
 }

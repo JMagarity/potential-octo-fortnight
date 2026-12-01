@@ -11,8 +11,8 @@ vi.mock("@/lib/sleeper", () => {
     SleeperUnavailableError,
     getUser: vi.fn(),
     getLeague: vi.fn(),
-    getUserRoster: vi.fn(),
-    getMatchupPoints: vi.fn(),
+    getUserRosterId: vi.fn(),
+    getMatchup: vi.fn(),
     getCurrentWeek: vi.fn(),
   };
 });
@@ -33,14 +33,24 @@ beforeEach(() => {
   m(sleeper.getUser).mockResolvedValue({ userId: "u1", displayName: "joey" });
   m(sleeper.getCurrentWeek).mockResolvedValue({ season: 2026, week: 12 });
   m(sleeper.getLeague).mockResolvedValue({ name: "L", scoringSettings: { rec: 1, rec_yd: 0.1 } });
-  m(sleeper.getUserRoster).mockResolvedValue({ rosterId: 1, starters: ["1", "PHI"], players: ["3", "1", "PHI", "2", "4", "5"] });
-  m(sleeper.getMatchupPoints).mockResolvedValue({ "1": 2, "2": 3, "3": 0, "4": 7, "5": 4, PHI: 9 });
+  m(sleeper.getUserRosterId).mockResolvedValue(1);
+  m(sleeper.getMatchup).mockResolvedValue({
+    starters: ["1", "PHI"],
+    players: ["3", "1", "PHI", "2", "4", "5"],
+    playersPoints: { "1": 2, "2": 3, "3": 0, "4": 7, "5": 4, PHI: 9 },
+    points: 11,
+  });
   m(db.getPlayerIds).mockResolvedValue(new Map([
     ["1", { gsisId: "g1", name: "WR One", position: "WR" }],
     ["2", { gsisId: "g2", name: "WR Two", position: "WR" }],
     ["3", { gsisId: "g3", name: "WR Three", position: "WR" }],
     ["4", { gsisId: null, name: "No Map", position: "RB" }],
     ["5", { gsisId: "g5", name: "Kicker", position: "K" }],
+    ["6", { gsisId: "g6", name: "Old Kicker", position: "PK" }],
+    ["7", { gsisId: "g7", name: "Linebacker", position: "LB" }],
+    ["8", { gsisId: "g8", name: "Punter", position: "PN" }],
+    ["9", { gsisId: "g9", name: "Fullback", position: "FB" }],
+    ["10", { gsisId: "g10", name: "New Guy", position: "WR" }],
   ]));
   m(db.getStatLines).mockResolvedValue(new Map([["g1", [line()]]]));
   m(db.getSnapPct).mockResolvedValue(new Map([["g1", 0.853]]));
@@ -93,6 +103,50 @@ describe("buildTeamReview", () => {
     expect([p.status, p.total]).toEqual(["no_breakdown", 7]);
   });
 
+  test("team points come from that week's matchup", async () => {
+    const r = await buildTeamReview("joey", "L1", 12);
+    if (r.kind !== "ok") throw new Error();
+    expect(r.teamPoints).toBe(11);
+    expect(sleeper.getMatchup).toHaveBeenCalledWith("L1", 12, 1);
+  });
+
+  test("roster, starters and points come from that week's matchup, not today's roster", async () => {
+    // Week 3: "10" was on the team then (since dropped), "2" started, "1" sat; "3" wasn't rostered yet.
+    m(sleeper.getMatchup).mockResolvedValue({
+      starters: ["2", "0", "10"],
+      players: ["1", "2", "10"],
+      playersPoints: { "1": 4, "2": 3, "10": 12.5 },
+      points: 15.5,
+    });
+    m(db.getStatLines).mockResolvedValue(new Map([["g10", [line({ stats: { rec: 1, rec_yd: 15 } })]]]));
+    const r = await buildTeamReview("joey", "L1", 3);
+    if (r.kind !== "ok") throw new Error();
+    expect(r.team.map((p) => [p.sleeperId, p.isStarter])).toEqual([["2", true], ["10", true], ["1", false]]);
+    const dropped = r.team.find((p) => p.sleeperId === "10")!;
+    expect([dropped.status, dropped.total, dropped.breakdown?.adjustment]).toEqual(["ok", 12.5, 10]);
+    expect(r.teamPoints).toBe(15.5);
+    expect(db.getPlayerIds).toHaveBeenCalledWith(["2", "10", "1"]);
+  });
+
+  test("no matchup for the week -> no_matchup", async () => {
+    m(sleeper.getMatchup).mockResolvedValue(null);
+    expect(await buildTeamReview("joey", "L1", 19)).toEqual({ kind: "no_matchup" });
+  });
+
+  test("only QB/RB/WR/TE/FB take the breakdown path; PK, LB, PN get no_breakdown", async () => {
+    m(sleeper.getMatchup).mockResolvedValue({
+      starters: ["6", "7", "8", "9"],
+      players: ["6", "7", "8", "9"],
+      playersPoints: { "6": 9, "7": 11, "8": 2, "9": 3 },
+      points: 25,
+    });
+    const r = await buildTeamReview("joey", "L1", 12);
+    if (r.kind !== "ok") throw new Error();
+    const st = Object.fromEntries(r.team.map((p) => [p.position, p.status]));
+    expect(st).toEqual({ PK: "no_breakdown", LB: "no_breakdown", PN: "no_breakdown", FB: "processing" });
+    expect(db.getStatLines).toHaveBeenCalledWith(2026, 12, ["g9"]);
+  });
+
   test("unknown user -> user_not_found", async () => {
     m(sleeper.getUser).mockResolvedValue(null);
     expect(await buildTeamReview("nobody", "L1", 12)).toEqual({ kind: "user_not_found" });
@@ -104,7 +158,7 @@ describe("buildTeamReview", () => {
   });
 
   test("no roster in league -> league_not_found", async () => {
-    m(sleeper.getUserRoster).mockResolvedValue(null);
+    m(sleeper.getUserRosterId).mockResolvedValue(null);
     expect(await buildTeamReview("joey", "L1", 12)).toEqual({ kind: "league_not_found" });
   });
 

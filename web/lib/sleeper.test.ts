@@ -4,9 +4,9 @@ import {
   getCurrentWeek,
   getLeague,
   getLeagues,
-  getMatchupPoints,
+  getMatchup,
   getUser,
-  getUserRoster,
+  getUserRosterId,
 } from "./sleeper";
 
 function mockFetch(responses: Array<{ status?: number; body?: unknown } | Error>) {
@@ -83,36 +83,57 @@ describe("sleeper client", () => {
     await expect(getLeague("nope")).rejects.toBeInstanceOf(SleeperUnavailableError);
   });
 
-  test("user roster matches owner, uses 300 revalidate", async () => {
+  test("user roster id matches owner, uses 300 revalidate", async () => {
     const rosters = [
       { roster_id: 1, owner_id: "9", starters: ["a"], players: ["a", "b"] },
       { roster_id: 2, owner_id: "42", starters: ["c"], players: ["c", "d"] },
     ];
     const f = mockFetch([{ body: rosters }]);
-    expect(await getUserRoster("L1", "42")).toEqual({ rosterId: 2, starters: ["c"], players: ["c", "d"] });
+    expect(await getUserRosterId("L1", "42")).toBe(2);
     expect(f).toHaveBeenCalledWith("https://api.sleeper.app/v1/league/L1/rosters", { next: { revalidate: 300 } });
   });
 
-  test("user roster matches co-owner, tolerates null players, null when absent", async () => {
+  test("user roster id matches co-owner, null when absent", async () => {
     const rosters = [{ roster_id: 3, owner_id: "9", co_owners: ["42"], starters: ["x"], players: null }];
     mockFetch([{ body: rosters }, { body: rosters }]);
-    expect(await getUserRoster("L1", "42")).toEqual({ rosterId: 3, starters: ["x"], players: [] });
-    expect(await getUserRoster("L1", "77")).toBeNull();
+    expect(await getUserRosterId("L1", "42")).toBe(3);
+    expect(await getUserRosterId("L1", "77")).toBeNull();
   });
 
-  test("matchup points keyed by player id for the user's roster only", async () => {
+  test("matchup returns that week's starters, players, points for the user's roster only", async () => {
     const f = mockFetch([
       {
         body: [
-          { roster_id: 1, players_points: { a: 1.5 } },
-          { roster_id: 2, players_points: { c: 20.2, d: 0 } },
+          { roster_id: 1, points: 50, starters: ["a"], players: ["a"], players_points: { a: 1.5 } },
+          { roster_id: 2, points: 20.2, starters: ["c", "0"], players: ["c", "d"], players_points: { c: 20.2, d: 0 } },
         ],
       },
-      { body: [{ roster_id: 1, players_points: { a: 1 } }] },
     ]);
-    expect(await getMatchupPoints("L1", 13, 2)).toEqual({ c: 20.2, d: 0 });
+    expect(await getMatchup("L1", 13, 2)).toEqual({
+      starters: ["c", "0"],
+      players: ["c", "d"],
+      playersPoints: { c: 20.2, d: 0 },
+      points: 20.2,
+    });
     expect(f).toHaveBeenCalledWith("https://api.sleeper.app/v1/league/L1/matchups/13", { next: { revalidate: 300 } });
-    expect(await getMatchupPoints("L1", 13, 2)).toEqual({});
+  });
+
+  test("matchup prefers commissioner custom_points for the team score", async () => {
+    mockFetch([{ body: [{ roster_id: 2, points: 20, custom_points: 25, starters: ["c"], players: ["c"], players_points: { c: 20 } }] }]);
+    expect((await getMatchup("L1", 13, 2))?.points).toBe(25);
+  });
+
+  test("no matchup entry, empty list or null players -> null", async () => {
+    mockFetch([
+      { body: [{ roster_id: 1, points: 0, starters: [], players: ["a"], players_points: {} }] },
+      { body: [] },
+      { body: null },
+      { body: [{ roster_id: 2, points: 0, starters: null, players: null, players_points: null }] },
+    ]);
+    expect(await getMatchup("L1", 13, 2)).toBeNull();
+    expect(await getMatchup("L1", 13, 2)).toBeNull();
+    expect(await getMatchup("L1", 13, 2)).toBeNull();
+    expect(await getMatchup("L1", 13, 2)).toBeNull();
   });
 
   test("current week parses string season to number", async () => {
