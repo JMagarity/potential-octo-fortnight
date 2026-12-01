@@ -8,6 +8,8 @@ export type SummaryPlay = {
 };
 
 const MAX_FALLBACK = 48;
+/** Keeps a number and its unit on one line when a row wraps. */
+const NBSP = "\u00a0";
 
 const r2 = (n: number) => Math.round((n + Math.sign(n) * Number.EPSILON) * 100) / 100;
 
@@ -66,6 +68,10 @@ export function playSummary(p: SummaryPlay): string {
   else if (has(s, "rec_2pt")) parts.push("2-pt catch");
   else if (has(s, "pass_2pt")) parts.push("2-pt pass");
   else if (has(s, "pass_int")) parts.push("Interception");
+  else if (has(s, "pass_sack")) {
+    const yd = s.pass_sack_yd ?? 0;
+    parts.push(yd !== 0 ? `Sacked, ${yd < 0 ? "−" : "+"}${Math.abs(yd)}${NBSP}yds` : "Sacked");
+  }
   else if ("rush_yd" in s || has(s, "rush_att")) parts.push(`${s.rush_yd ?? 0}-yd rush`);
   else if (has(s, "rec")) parts.push(`${s.rec_yd ?? 0}-yd catch`);
   else if ("pass_yd" in s || has(s, "pass_cmp")) parts.push(`${s.pass_yd ?? 0}-yd pass`);
@@ -89,31 +95,37 @@ export function quarterLabel(qtr: number): string {
 }
 
 /** Signed EPA to 1 decimal with a true minus; null when unknown. */
+const roundEpa = (epa: number) => Math.round((epa + Math.sign(epa) * Number.EPSILON) * 10) / 10;
+
 export function formatEpa(epa: number | null): string | null {
   if (epa == null) return null;
-  const v = Math.round((epa + Math.sign(epa) * Number.EPSILON) * 10) / 10;
+  const v = roundEpa(epa);
   return `${v < 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}`;
 }
 
-/** A play that scored well but created little: muted in the UI, never labelled. */
+/** A play that scored well but created little: muted in the UI, never labelled. EPA is compared as displayed (1 decimal). */
 export const LOW_VALUE = { minPoints: 5, maxEpa: 1.0 };
 
 export function isLowValue(p: { points: number; epa: number | null }): boolean {
-  return p.epa != null && p.points >= LOW_VALUE.minPoints && p.epa < LOW_VALUE.maxEpa;
+  return p.epa != null && p.points >= LOW_VALUE.minPoints && roundEpa(p.epa) < LOW_VALUE.maxEpa;
 }
 
 export function formatPlayRow(p: SummaryPlay): string {
   const epa = formatEpa(p.epa ?? null);
-  return `${quarterLabel(p.qtr)} · ${playSummary(p)} · ${formatPoints(p.points)} pts${epa ? ` · ${epa} EPA` : ""}`;
+  return `${quarterLabel(p.qtr)} · ${playSummary(p)} · ${formatPoints(p.points)}${NBSP}pts${epa ? ` · ${epa}${NBSP}EPA` : ""}`;
 }
 
 /** A rate to 2 decimals, or an em dash when there is nothing to divide by. */
 export const formatRate = (n: number | null): string => (n == null ? "—" : n.toFixed(2));
 
-/** Team-row comparison line: `EPA +2.4 · 0.92 pts/opp · RB avg 0.78`. */
+/** The inputs behind a points-per-opportunity rate: `16.8 pts on 5 opp` (play-level points). */
+export const formatPlayInputs = (playPoints: number, opportunities: number): string =>
+  `${formatTotal(playPoints)}${NBSP}pts on ${opportunities}${NBSP}opp`;
+
+/** Team-row comparison line: `EPA +2.4 · 2.50 pts/opp (2) · WR avg 1.84`; the (n) is the opportunity count. */
 export function formatEfficiency(
-  a: { epaTotal: number | null; pointsPerOpp: number | null; positionPointsPerOpp: number | null },
+  a: { epaTotal: number | null; pointsPerOpp: number | null; positionPointsPerOpp: number | null; opportunities: number },
   position: string,
 ): string {
-  return `EPA ${formatEpa(a.epaTotal) ?? "—"} · ${formatRate(a.pointsPerOpp)} pts/opp · ${position} avg ${formatRate(a.positionPointsPerOpp)}`;
+  return `EPA${NBSP}${formatEpa(a.epaTotal) ?? "—"} · ${formatRate(a.pointsPerOpp)}${NBSP}pts/opp (${a.opportunities}) · ${position}${NBSP}avg${NBSP}${formatRate(a.positionPointsPerOpp)}`;
 }
