@@ -1,0 +1,15 @@
+[project]
+name = "snap-pipeline"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["polars", "pyarrow", "nflreadpy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["snap_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
