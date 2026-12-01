@@ -17,16 +17,14 @@ test("username → league list → defaults to the newest loaded week", async ({
   await expect(page.getByRole("heading", { name: /Week 11/ })).toBeVisible();
 });
 
-test("team page lists starters then bench with verdict chips and source bars", async ({ page }) => {
+test("team page lists starters then bench with source bars", async ({ page }) => {
   await page.goto("/u/joey/L1/11");
   await expect(page.getByText("69.36", { exact: true })).toBeVisible(); // Sleeper's team score
   const rows = page.getByTestId("player-row");
   await expect(rows).toHaveCount(10);
   await expect(rows.nth(0)).toContainText("Jalen Hurts");
   await expect(rows.nth(0)).toContainText("9.86");
-  await expect(rows.nth(0).getByTestId("verdict")).toHaveText("TD-dependent");
   await expect(rows.nth(0).getByTestId("source-bar")).toBeVisible();
-  await expect(rows.nth(1).getByTestId("verdict")).toHaveText("Big-play driven");
   // starters come before the bench divider
   const bench = page.getByRole("heading", { name: "Bench" });
   const benchY = (await bench.boundingBox())!.y;

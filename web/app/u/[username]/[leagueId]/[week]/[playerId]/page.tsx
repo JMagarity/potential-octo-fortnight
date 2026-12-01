@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildTeamReview, SleeperUnavailableError } from "@/lib/data";
-import { BreakdownNote, VerdictChip } from "@/components/PlayerRow";
+import { BreakdownNote } from "@/components/PlayerRow";
 import { SourceBar } from "@/components/SourceBar";
 import { PlayList } from "@/components/PlayList";
 import { parseWeek, safeDecode } from "@/lib/params";
@@ -51,11 +51,6 @@ export default async function PlayerPage({
         <div className="min-w-0">
           <h1 className="font-display text-5xl font-black leading-none">{player.name}</h1>
           <p className="mt-2 text-chalk-dim">{player.position} · {player.isStarter ? "Started" : "Bench"}</p>
-          {player.verdict && (
-            <div className="mt-3">
-              <VerdictChip verdict={player.verdict} />
-            </div>
-          )}
         </div>
         <p className="num font-display text-7xl font-black leading-none">{formatTotal(player.total)}</p>
       </div>

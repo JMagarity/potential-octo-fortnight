@@ -19,12 +19,20 @@ describe.skipIf(!url)("db.ts against Postgres", () => {
     await admin.unsafe(`
       INSERT INTO player_ids (sleeper_id, gsis_id, name, position) VALUES
         ('4866', '00-0036223', 'Saquon Barkley', 'RB'),
-        ('9999', NULL, 'Undrafted Rookie', 'WR');
+        ('9999', NULL, 'Undrafted Rookie', 'WR'),
+        ('1111', '00-0011111', 'Wide Guy', 'WR'),
+        ('2222', '00-0022222', 'Other Wide', 'WR'),
+        ('3333', '00-0033333', 'Signal Caller', 'QB');
       INSERT INTO stat_lines (season, week, game_id, play_id, gsis_id, qtr, clock, description, yardline_100, epa, yac, stats) VALUES
         (2026, 11, '2026_11_PHI_DAL', 300, '00-0036223', 2, '13:12', 'S.Barkley right end for 62 yards, TOUCHDOWN', 62, 5.6, NULL, '{"rush_att": 1, "rush_yd": 62, "rush_td": 1}'),
         (2026, 11, '2026_11_PHI_DAL', 120, '00-0036223', 1, '9:50', 'S.Barkley left tackle for 8 yards', 42, 0.1, NULL, '{"rush_att": 1, "rush_yd": 8}'),
         (2026, 11, '2026_11_PHI_DAL', 1500, '00-0036223', 4, '2:00', 'pass to S.Barkley for 6 yards', 48, NULL, 4.5, '{"rec": 1, "rec_tgt": 1, "rec_yd": 6}'),
-        (2026, 10, '2026_10_PHI_NYG', 50, '00-0036223', 1, '10:00', 'other week', 50, 0.2, NULL, '{"rush_att": 1, "rush_yd": 3}');
+        (2026, 10, '2026_10_PHI_NYG', 50, '00-0036223', 1, '10:00', 'other week', 50, 0.2, NULL, '{"rush_att": 1, "rush_yd": 3}'),
+        (2026, 10, '2026_10_X', 1, '00-0011111', 1, '9:00', 'a', 20, 0.1, NULL, '{"rec": 1, "rec_tgt": 1, "rec_yd": 10}'),
+        (2026, 11, '2026_11_X', 2, '00-0011111', 1, '8:00', 'b', 20, 0.1, NULL, '{"rec_tgt": 1}'),
+        (2026, 11, '2026_11_X', 3, '00-0022222', 1, '7:00', 'c', 20, 0.1, NULL, '{"rec": 1, "rec_tgt": 1, "rec_yd": 5}'),
+        (2026, 12, '2026_12_X', 4, '00-0011111', 1, '6:00', 'later', 20, 0.1, NULL, '{"rec": 1, "rec_tgt": 1, "rec_yd": 99}'),
+        (2026, 11, '2026_11_X', 5, '00-0033333', 1, '5:00', 'd', 20, 0.1, NULL, '{"pass_att": 1, "pass_cmp": 1, "pass_yd": 12}');
       INSERT INTO snap_counts (season, week, gsis_id, offense_pct) VALUES (2026, 11, '00-0036223', 0.714);
       INSERT INTO games_loaded (game_id, season, week) VALUES
         ('2025_18_AAA_BBB', 2025, 18), ('2026_10_PHI_NYG', 2026, 10), ('2026_11_PHI_DAL', 2026, 11);
@@ -75,6 +83,14 @@ describe.skipIf(!url)("db.ts against Postgres", () => {
     const m = await db.getSnapPct(2026, 11, ["00-0036223"]);
     expect(m.get("00-0036223")).toBeCloseTo(0.714, 5);
     expect((await db.getSnapPct(2026, 10, ["00-0036223"])).size).toBe(0);
+  });
+
+  test("getPositionStatTotals sums every stat key by position through the week", async () => {
+    const m = await db.getPositionStatTotals(2026, 11, ["WR", "QB", "TE"]);
+    expect(m.get("WR")).toEqual({ rec: 2, rec_tgt: 3, rec_yd: 15 });
+    expect(m.get("QB")).toEqual({ pass_att: 1, pass_cmp: 1, pass_yd: 12 });
+    expect(m.has("TE")).toBe(false);
+    expect(await db.getPositionStatTotals(2026, 11, [])).toEqual(new Map());
   });
 
   test("latestLoadedWeek is the newest week in games_loaded for that season", async () => {

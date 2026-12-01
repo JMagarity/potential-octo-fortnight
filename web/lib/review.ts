@@ -1,7 +1,7 @@
 import * as realDb from "@/lib/db";
 import * as realSleeper from "@/lib/sleeper";
 import { breakdownPlayer } from "./scoring";
-import { isTouch, verdictFor, type Verdict } from "./verdict";
+import { isTouch, opportunitiesOf, perOpportunity, positionPointsPerOpp } from "./opportunity";
 
 export type PlayerReview = {
   sleeperId: string;
@@ -11,8 +11,15 @@ export type PlayerReview = {
   total: number;
   status: "ok" | "processing" | "no_breakdown";
   breakdown?: ReturnType<typeof breakdownPlayer>;
-  verdict?: Verdict;
-  advanced: { epaTotal: number | null; snapPct: number | null; touches: number; redZoneTouches: number };
+  advanced: {
+    epaTotal: number | null;
+    snapPct: number | null;
+    touches: number;
+    redZoneTouches: number;
+    opportunities: number;
+    pointsPerOpp: number | null;
+    positionPointsPerOpp: number | null;
+  };
 };
 
 export type TeamReview =
@@ -25,7 +32,7 @@ export type TeamReview =
 /** The data sources review assembly reads. Defaults to the real Sleeper client and Postgres. */
 export type ReviewDeps = {
   sleeper: Pick<typeof realSleeper, "getUser" | "getCurrentWeek" | "getLeague" | "getUserRosterId" | "getMatchup">;
-  db: Pick<typeof realDb, "getPlayerIds" | "getStatLines" | "getSnapPct">;
+  db: Pick<typeof realDb, "getPlayerIds" | "getStatLines" | "getSnapPct" | "getPositionStatTotals">;
 };
 
 /** Positions we have play-by-play stat lines for. Everything else (K, DEF, IDP, punters) shows Sleeper's total only. */
@@ -34,7 +41,7 @@ export const BREAKDOWN_POSITIONS = new Set(["QB", "RB", "WR", "TE", "FB"]);
 const RED_ZONE = 20;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
-const NO_ADV = { epaTotal: null, snapPct: null, touches: 0, redZoneTouches: 0 };
+const NO_ADV = { epaTotal: null, snapPct: null, touches: 0, redZoneTouches: 0, opportunities: 0, pointsPerOpp: null, positionPointsPerOpp: null };
 
 export async function buildTeamReview(
   username: string,
@@ -78,7 +85,12 @@ async function assemble({ sleeper, db }: ReviewDeps, username: string, leagueId:
     .map((id) => infoOf(id))
     .filter(hasBreakdown)
     .map((i) => i.gsisId as string);
-  const [lines, snaps] = await Promise.all([db.getStatLines(season, week, gsisIds), db.getSnapPct(season, week, gsisIds)]);
+  const positions = Array.from(new Set(ids.map((id) => infoOf(id)).filter(hasBreakdown).map((i) => i.position)));
+  const [lines, snaps, positionTotals] = await Promise.all([
+    db.getStatLines(season, week, gsisIds),
+    db.getSnapPct(season, week, gsisIds),
+    db.getPositionStatTotals(season, week, positions),
+  ]);
 
   const reviews: PlayerReview[] = ids.map((id) => {
     const info = infoOf(id);
@@ -96,17 +108,20 @@ async function assemble({ sleeper, db }: ReviewDeps, username: string, leagueId:
     const touches = breakdown.plays.filter(isTouch);
     const epas = breakdown.plays.map((p) => p.epa).filter((e): e is number => e != null);
     const snap = snaps.get(gsisId);
-    const verdict = verdictFor(breakdown);
+    const opportunities = playLines.reduce((s, l) => s + opportunitiesOf(l.stats, info.position), 0);
+    const posTotals = positionTotals.get(info.position);
     return {
       ...base,
       status: "ok" as const,
       breakdown,
-      ...(verdict ? { verdict } : {}),
       advanced: {
         epaTotal: epas.length ? round2(epas.reduce((s, e) => s + e, 0)) : null,
         snapPct: snap == null ? null : round1(snap * 100),
         touches: touches.length,
         redZoneTouches: touches.filter((p) => p.yardline100 != null && p.yardline100 <= RED_ZONE).length,
+        opportunities,
+        pointsPerOpp: perOpportunity(breakdown.playSum, opportunities),
+        positionPointsPerOpp: posTotals ? positionPointsPerOpp(posTotals, league.scoringSettings, info.position) : null,
       },
     };
   });

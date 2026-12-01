@@ -54,6 +54,8 @@ const deps: ReviewDeps = {
       const byId = d.snaps[String(week)] ?? {};
       return new Map(gsisIds.filter((g) => byId[g] != null).map((g) => [g, byId[g]]));
     },
+    // Position averages are not part of the fixture yet (Task 2 adds them).
+    getPositionStatTotals: async () => new Map(),
   },
 };
 

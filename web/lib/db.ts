@@ -63,6 +63,29 @@ export async function getSnapPct(season: number, week: number, gsisIds: string[]
   return out;
 }
 
+/** Sums every stat key over all players at each position for weeks 1..throughWeek. */
+export async function getPositionStatTotals(
+  season: number,
+  throughWeek: number,
+  positions: string[],
+): Promise<Map<string, Record<string, number>>> {
+  const out = new Map<string, Record<string, number>>();
+  if (positions.length === 0) return out;
+  const rows = await sql()`
+    SELECT p.position, kv.key, sum(kv.value::numeric) AS total
+    FROM stat_lines s
+    JOIN player_ids p ON p.gsis_id = s.gsis_id
+    CROSS JOIN LATERAL jsonb_each_text(s.stats) AS kv
+    WHERE s.season = ${season} AND s.week <= ${throughWeek} AND p.position IN ${sql()(positions)}
+    GROUP BY p.position, kv.key`;
+  for (const r of rows) {
+    const totals = out.get(r.position) ?? {};
+    totals[r.key] = Number(r.total);
+    out.set(r.position, totals);
+  }
+  return out;
+}
+
 /** Newest week with any game in games_loaded for the season, or null when none is loaded. */
 export async function latestLoadedWeek(season: number): Promise<number | null> {
   const rows = await sql()`SELECT max(week) AS week FROM games_loaded WHERE season = ${season}`;
