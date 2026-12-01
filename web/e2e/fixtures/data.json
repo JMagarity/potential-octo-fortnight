@@ -1,0 +1,650 @@
+{
+ "_comment": "Raw Sleeper responses and DB rows for Playwright; the real lib/review.ts assembles the review from these (see adapter.ts).",
+ "state": {
+  "season": 2026,
+  "week": 13
+ },
+ "loadedWeek": {
+  "2026": 11
+ },
+ "users": {
+  "joey": {
+   "userId": "u1",
+   "displayName": "joey"
+  }
+ },
+ "down": [
+  "stormy"
+ ],
+ "leagues": {
+  "u1": [
+   {
+    "leagueId": "L1",
+    "name": "Sunday Scaries"
+   },
+   {
+    "leagueId": "L2",
+    "name": "Office League"
+   }
+  ]
+ },
+ "league": {
+  "L1": {
+   "name": "Sunday Scaries",
+   "scoringSettings": {
+    "pass_yd": 0.04,
+    "pass_td": 4,
+    "pass_int": -2,
+    "rush_yd": 0.1,
+    "rush_td": 6,
+    "rec": 1,
+    "rec_yd": 0.1,
+    "rec_td": 6,
+    "fum_lost": -2
+   }
+  },
+  "L2": {
+   "name": "Office League",
+   "scoringSettings": {
+    "pass_yd": 0.04,
+    "pass_td": 4,
+    "pass_int": -2,
+    "rush_yd": 0.1,
+    "rush_td": 6,
+    "rec": 1,
+    "rec_yd": 0.1,
+    "rec_td": 6,
+    "fum_lost": -2
+   }
+  }
+ },
+ "rosters": {
+  "L1": {
+   "u1": 1
+  },
+  "L2": {
+   "u1": 4
+  }
+ },
+ "matchups": {
+  "L1": {
+   "10": {
+    "starters": [
+     "6904",
+     "6797",
+     "PHI"
+    ],
+    "players": [
+     "6904",
+     "6797",
+     "PHI",
+     "1234"
+    ],
+    "playersPoints": {
+     "6904": 12.48,
+     "6797": 10.1,
+     "PHI": 3,
+     "1234": 6.1
+    },
+    "points": 25.58
+   },
+   "11": {
+    "starters": [
+     "6904",
+     "4866",
+     "4663",
+     "5859",
+     "5846",
+     "PHI",
+     "4017"
+    ],
+    "players": [
+     "6797",
+     "7000",
+     "9001",
+     "6904",
+     "4866",
+     "4663",
+     "5859",
+     "5846",
+     "PHI",
+     "4017"
+    ],
+    "playersPoints": {
+     "6904": 9.86,
+     "4866": 15.1,
+     "4663": 18.8,
+     "5859": 7.4,
+     "5846": 4.2,
+     "PHI": 6,
+     "4017": 8,
+     "6797": 5,
+     "7000": 0,
+     "9001": 11.5
+    },
+    "points": 69.36
+   }
+  },
+  "L2": {
+   "11": {
+    "starters": [
+     "6904",
+     "4866",
+     "4663",
+     "5859",
+     "5846",
+     "PHI",
+     "4017"
+    ],
+    "players": [
+     "6797",
+     "7000",
+     "9001",
+     "6904",
+     "4866",
+     "4663",
+     "5859",
+     "5846",
+     "PHI",
+     "4017"
+    ],
+    "playersPoints": {
+     "6904": 9.86,
+     "4866": 15.1,
+     "4663": 18.8,
+     "5859": 7.4,
+     "5846": 4.2,
+     "PHI": 6,
+     "4017": 8,
+     "6797": 5,
+     "7000": 0,
+     "9001": 11.5
+    },
+    "points": 69.36
+   }
+  }
+ },
+ "players": {
+  "6904": {
+   "gsisId": "00-6904",
+   "name": "Jalen Hurts",
+   "position": "QB"
+  },
+  "4866": {
+   "gsisId": "00-4866",
+   "name": "Saquon Barkley",
+   "position": "RB"
+  },
+  "4663": {
+   "gsisId": "00-4663",
+   "name": "A.J. Brown",
+   "position": "WR"
+  },
+  "5859": {
+   "gsisId": "00-5859",
+   "name": "DK Metcalf",
+   "position": "WR"
+  },
+  "5846": {
+   "gsisId": "00-5846",
+   "name": "Dallas Goedert",
+   "position": "TE"
+  },
+  "4017": {
+   "gsisId": "00-4017",
+   "name": "Jake Elliott",
+   "position": "PK"
+  },
+  "6797": {
+   "gsisId": "00-6797",
+   "name": "Jahan Dotson",
+   "position": "WR"
+  },
+  "7000": {
+   "gsisId": "00-7000",
+   "name": "Will Shipley",
+   "position": "RB"
+  },
+  "9001": {
+   "gsisId": "00-9001",
+   "name": "Zack Baun",
+   "position": "LB"
+  },
+  "1234": {
+   "gsisId": "00-1234",
+   "name": "Old Guy",
+   "position": "WR"
+  }
+ },
+ "statLines": {
+  "10": {
+   "00-6904": [
+    {
+     "gameId": "2026_10_PHI_NYG",
+     "playId": 201,
+     "qtr": 1,
+     "clock": "12:40",
+     "description": "J.Hurts pass deep right to J.Dotson for 37 yards",
+     "yardline100": 70,
+     "epa": 1.2,
+     "yac": null,
+     "stats": {
+      "pass_att": 1,
+      "pass_cmp": 1,
+      "pass_yd": 37
+     }
+    },
+    {
+     "gameId": "2026_10_PHI_NYG",
+     "playId": 202,
+     "qtr": 2,
+     "clock": "4:10",
+     "description": "J.Hurts scrambles left end for 50 yards, TOUCHDOWN",
+     "yardline100": 50,
+     "epa": 4.4,
+     "yac": null,
+     "stats": {
+      "rush_att": 1,
+      "rush_yd": 50,
+      "rush_td": 1
+     }
+    }
+   ],
+   "00-6797": [
+    {
+     "gameId": "2026_10_PHI_NYG",
+     "playId": 201,
+     "qtr": 1,
+     "clock": "12:40",
+     "description": "J.Hurts pass deep right to J.Dotson for 37 yards",
+     "yardline100": 70,
+     "epa": 1.2,
+     "yac": null,
+     "stats": {
+      "rec_tgt": 1,
+      "rec": 1,
+      "rec_yd": 37
+     }
+    },
+    {
+     "gameId": "2026_10_PHI_NYG",
+     "playId": 230,
+     "qtr": 3,
+     "clock": "9:00",
+     "description": "J.Hurts pass short left to J.Dotson for 34 yards",
+     "yardline100": 60,
+     "epa": 0.9,
+     "yac": null,
+     "stats": {
+      "rec_tgt": 1,
+      "rec": 1,
+      "rec_yd": 34
+     }
+    }
+   ],
+   "00-1234": [
+    {
+     "gameId": "2026_10_PHI_NYG",
+     "playId": 240,
+     "qtr": 4,
+     "clock": "5:55",
+     "description": "J.Hurts pass deep middle to O.Guy for 51 yards",
+     "yardline100": 75,
+     "epa": 2.0,
+     "yac": null,
+     "stats": {
+      "rec_tgt": 1,
+      "rec": 1,
+      "rec_yd": 51
+     }
+    }
+   ]
+  },
+  "11": {
+   "00-6904": [
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 1,
+     "qtr": 1,
+     "clock": "11:02",
+     "description": "J.Hurts pass short right to D.Goedert for 4 yards, TOUCHDOWN",
+     "yardline100": 4,
+     "epa": 1.9,
+     "yac": null,
+     "stats": {
+      "pass_yd": 4,
+      "pass_td": 1,
+      "pass_att": 1,
+      "pass_cmp": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 2,
+     "qtr": 2,
+     "clock": "3:41",
+     "description": "J.Hurts pass deep middle to A.Brown for 40 yards",
+     "yardline100": 55,
+     "epa": 1.1,
+     "yac": null,
+     "stats": {
+      "pass_yd": 40,
+      "pass_att": 1,
+      "pass_cmp": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 3,
+     "qtr": 3,
+     "clock": "8:15",
+     "description": "J.Hurts rushes up the middle for 1 yard, TOUCHDOWN",
+     "yardline100": 1,
+     "epa": 0.6,
+     "yac": null,
+     "stats": {
+      "rush_yd": 1,
+      "rush_td": 1,
+      "rush_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 4,
+     "qtr": 4,
+     "clock": "2:20",
+     "description": "J.Hurts pass intercepted by T.Diggs",
+     "yardline100": 38,
+     "epa": -4.2,
+     "yac": null,
+     "stats": {
+      "pass_int": 1,
+      "pass_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 2100,
+     "qtr": 3,
+     "clock": "6:40",
+     "description": "J.Hurts sacked for -7 yards",
+     "yardline100": 45,
+     "epa": -1.5,
+     "yac": null,
+     "stats": {
+      "pass_sack": 1,
+      "pass_sack_yd": -7
+     }
+    }
+   ],
+   "00-4866": [
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 5,
+     "qtr": 1,
+     "clock": "9:50",
+     "description": "S.Barkley left tackle for 8 yards",
+     "yardline100": 42,
+     "epa": 0.1,
+     "yac": null,
+     "stats": {
+      "rush_yd": 8,
+      "rush_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 51,
+     "qtr": 1,
+     "clock": "6:12",
+     "description": "S.Barkley up the middle for no gain",
+     "yardline100": 3,
+     "epa": -0.6,
+     "yac": null,
+     "stats": {
+      "rush_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 6,
+     "qtr": 2,
+     "clock": "13:12",
+     "description": "S.Barkley right end for 62 yards, TOUCHDOWN",
+     "yardline100": 62,
+     "epa": 5.6,
+     "yac": null,
+     "stats": {
+      "rush_yd": 62,
+      "rush_td": 1,
+      "rush_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 7,
+     "qtr": 3,
+     "clock": "5:30",
+     "description": "S.Barkley up the middle for 5 yards",
+     "yardline100": 30,
+     "epa": -0.1,
+     "yac": null,
+     "stats": {
+      "rush_yd": 5,
+      "rush_att": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 8,
+     "qtr": 4,
+     "clock": "6:05",
+     "description": "J.Hurts pass to S.Barkley for 6 yards",
+     "yardline100": 48,
+     "epa": 0.3,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 6,
+      "rec_tgt": 1
+     }
+    }
+   ],
+   "00-4663": [
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 9,
+     "qtr": 1,
+     "clock": "12:44",
+     "description": "J.Hurts pass short left to A.Brown for 12 yards",
+     "yardline100": 60,
+     "epa": 0.6,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 12,
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 91,
+     "qtr": 1,
+     "clock": "2:05",
+     "description": "J.Hurts pass incomplete deep left to A.Brown",
+     "yardline100": 48,
+     "epa": -0.3,
+     "yac": null,
+     "stats": {
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 10,
+     "qtr": 2,
+     "clock": "3:41",
+     "description": "J.Hurts pass deep middle to A.Brown for 33 yards",
+     "yardline100": 55,
+     "epa": 1.1,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 33,
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 11,
+     "qtr": 3,
+     "clock": "1:15",
+     "description": "J.Hurts pass short right to A.Brown for 8 yards",
+     "yardline100": 25,
+     "epa": 0.2,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 8,
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 12,
+     "qtr": 4,
+     "clock": "10:30",
+     "description": "J.Hurts pass to A.Brown for 15 yards, TOUCHDOWN",
+     "yardline100": 15,
+     "epa": 2.1,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 15,
+      "rec_td": 1,
+      "rec_tgt": 1
+     }
+    }
+   ],
+   "00-5846": [
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 13,
+     "qtr": 2,
+     "clock": "7:12",
+     "description": "J.Hurts pass short to D.Goedert for 7 yards",
+     "yardline100": 36,
+     "epa": 0.2,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 7,
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 14,
+     "qtr": 3,
+     "clock": "2:02",
+     "description": "J.Hurts pass short to D.Goedert for 15 yards",
+     "yardline100": 44,
+     "epa": 0.7,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 15,
+      "rec_tgt": 1
+     }
+    }
+   ],
+   "00-6797": [
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 15,
+     "qtr": 1,
+     "clock": "4:44",
+     "description": "J.Hurts pass to J.Dotson for 20 yards",
+     "yardline100": 50,
+     "epa": 0.8,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 20,
+      "rec_tgt": 1
+     }
+    },
+    {
+     "gameId": "2026_11_PHI_DAL",
+     "playId": 16,
+     "qtr": 3,
+     "clock": "9:09",
+     "description": "J.Hurts pass to J.Dotson for 10 yards",
+     "yardline100": 33,
+     "epa": 0.3,
+     "yac": null,
+     "stats": {
+      "rec": 1,
+      "rec_yd": 10,
+      "rec_tgt": 1
+     }
+    }
+   ],
+   "00-7000": []
+  }
+ },
+ "snaps": {
+  "10": {
+   "00-6904": 1.0,
+   "00-6797": 0.8
+  },
+  "11": {
+   "00-6904": 1.0,
+   "00-4866": 0.714,
+   "00-4663": 0.882,
+   "00-5846": 0.79,
+   "00-6797": 0.41,
+   "00-7000": 0.03
+  }
+ },
+ "leagueTotals": {
+  "QB": {
+   "pass_att": 1000,
+   "rush_att": 100,
+   "pass_yd": 6600,
+   "pass_td": 70,
+   "pass_int": 25,
+   "rush_yd": 450,
+   "rush_td": 5,
+   "fum_lost": 8
+  },
+  "RB": {
+   "rush_att": 1000,
+   "rec_tgt": 300,
+   "rush_yd": 4700,
+   "rush_td": 34,
+   "rec": 240,
+   "rec_yd": 1800,
+   "rec_td": 9,
+   "fum_lost": 6
+  },
+  "WR": {
+   "rush_att": 20,
+   "rec_tgt": 1500,
+   "rush_yd": 150,
+   "rush_td": 1,
+   "rec": 1000,
+   "rec_yd": 12500,
+   "rec_td": 75,
+   "fum_lost": 5
+  },
+  "TE": {
+   "rec_tgt": 800,
+   "rec": 520,
+   "rec_yd": 5300,
+   "rec_td": 34,
+   "fum_lost": 2
+  }
+ },
+ "_leagueTotals_comment": "Synthetic league-wide season-to-date totals added to the fixture lines so position averages are realistic in PPR (about QB 0.5, RB 0.9, WR 1.8, TE 1.5 pts/opp)."
+}

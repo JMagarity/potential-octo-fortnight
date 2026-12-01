@@ -93,3 +93,22 @@ Joey also asked about Remotion. Decision: use Remotion for the shareable marketi
 - Paid tier: every player's breakdown (opponent, waiver targets), season-long trends, more clip styles.
 - Replays: price licensed tracking data (e.g. SkillCorner, Genius Sports). Prototype the browser replay viewer using NFL Big Data Bowl historical data.
 - ESPN/Yahoo leagues.
+
+## Revision 2026-12-01: efficiency, not labels
+
+Joey clarified the goal. The page is for reviewing each play that earned a player fantasy points and judging whether the player was efficient at creating value. It is not for tagging the player.
+
+**Approaches considered:** per-play EPA, per-play success rate, and points per opportunity versus the position average. **Picked by Joey:** EPA and points per opportunity. Success rate is dropped.
+
+- **Verdict labels are removed** everywhere ("TD-dependent", "Efficient" and the others), and the verdict rules go with them.
+- **Each scoring play shows fantasy points next to EPA.** Example: `Q3 · 1-yd rush TD from the 1 · +6.0 pts · +0.6 EPA`.
+  - EPA is nflverse's per-play expected points added.
+  - A play with a lot of fantasy points and little value is visually de-emphasised. Threshold (my call): points ≥ 5 and EPA < 1.0.
+- **Player summary:**
+  - Fantasy points vs. total EPA of his plays.
+  - Points per opportunity vs. the average at his position. An opportunity is a carry or target for RB/WR/TE/FB, and a pass attempt or carry for QBs.
+  - The average is season-to-date through the selected week, across every player at that position, scored with this league's settings.
+  - Both sides use play-level points, so yardage bonuses and stat corrections, which live in the adjustment line, don't skew the comparison.
+- **Team list rows** show points, EPA and points per opportunity vs. the position average.
+- **No new data source.** Averages are aggregated from `stat_lines` joined to `player_ids`.
+- My call: a play's EPA is credited in full to every player on it. A passer and his receiver both see that play's EPA.
