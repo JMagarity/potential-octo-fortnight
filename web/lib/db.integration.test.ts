@@ -35,9 +35,12 @@ describe.skipIf(!url)("db.ts against Postgres", () => {
   });
 
   afterAll(async () => {
-    await db?.closeDb();
-    await admin?.unsafe(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
-    await admin?.end();
+    try {
+      await db?.closeDb();
+    } finally {
+      await admin?.unsafe(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+      await admin?.end();
+    }
   });
 
   test("getStatLines returns typed rows for the week, ordered by quarter then play", async () => {
